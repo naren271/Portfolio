@@ -45,7 +45,7 @@ export const site = {
   // Web3Forms access key: makes the contact form send straight to the email above.
   // Get one free at https://web3forms.com (sign up with that email). It is safe to keep in the site.
   // While this is empty, "Send Message" opens the visitor's email app instead.
-  formKey: "",
+  formKey: "80eb354e-ccc2-4592-bb6e-ab09765ac816",
   location: "Dubai, UAE",
   availability: "Open to opportunities",
   artstation: ARTSTATION,

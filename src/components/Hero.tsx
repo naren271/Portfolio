@@ -53,7 +53,7 @@ export default function Hero() {
                 left: `${left}%`,
                 width: size,
                 height: size,
-                background: i % 3 === 0 ? "rgba(196,38,37,.55)" : "rgba(231,244,238,.22)",
+                background: i % 3 === 0 ? "rgba(163,28,27,.6)" : "rgba(255,255,255,.22)",
                 ["--d" as string]: `${5.2 + (i % 7) * 0.5}s`,
                 ["--dl" as string]: `${i * 0.6}s`,
               }}

@@ -1,4 +1,4 @@
-// Every project from https://naren27.artstation.com, with all of its images and videos.
+// Every project, in the order it appears on the site. Best work first.
 // Each one gets its own page at /work/<slug>. Edit text or reorder freely.
 
 export type Media =
@@ -10,12 +10,13 @@ export type Work = {
   slug: string;
   title: string;
   category: string;
-  subtitle?: string;
+  subtitle: string;
   published: string; // YYYY-MM-DD
   description: string[];
   software: string[];
-  cover: string; // used on the All Work grid
-  artstation: string;
+  cover: string; // the image people click to open the project
+  coverPosition?: string; // which part of the cover to keep in view, e.g. "center 30%"
+  artstation?: string;
   media: Media[];
 };
 
@@ -23,14 +24,85 @@ const AS = "https://naren27.artstation.com/projects/";
 const A = "https://cdna.artstation.com/p/assets/images/images/";
 const B = "https://cdnb.artstation.com/p/assets/images/images/";
 
+// Files in /public/work
+const LOCAL = `${process.env.NEXT_PUBLIC_BASE_PATH}/work/`;
+
 const img = (src: string, w: number, h: number, title = ""): Media => ({ type: "image", src, w, h, title });
 
 export const works: Work[] = [
   {
+    slug: "aurelia-waterfront-residences",
+    title: "Aurelia Waterfront Residences",
+    category: "Architectural Visualization",
+    subtitle: "Architectural film: towers, amenities and residence",
+    published: "2026-12-19",
+    description: [
+      "Aurelia is a fictional waterfront development, shown the way a buyer would meet it: the towers from the water, the pool deck and grand lobby, then the rooms of one residence.",
+      "I built the towers and interiors in Blender, then dressed, lit and filmed them in D5 Render. Natural light does most of the work. Low sun crosses the floors by day, and the same building glows over the water at dusk.",
+      "The result is a short film and ten stills that share one design language, from the facade to the bedside lamp.",
+    ],
+    software: ["Blender", "D5 Render"],
+    cover: LOCAL + "aurelia/waterfront-hero.webp",
+    media: [
+      {
+        type: "youtube",
+        id: "kmbRlLqFyxg",
+        w: 1920,
+        h: 1080,
+        poster: LOCAL + "aurelia/waterfront-hero.webp",
+        title: "Aurelia, the film",
+      },
+      img(LOCAL + "aurelia/waterfront-hero.webp", 1920, 1080, "The towers from the water"),
+      img(LOCAL + "aurelia/aerial.webp", 1920, 1080, "Aerial view"),
+      img(LOCAL + "aurelia/pool-deck.webp", 1920, 1080, "Pool deck"),
+      img(LOCAL + "aurelia/grand-lobby.webp", 1920, 1080, "Grand lobby"),
+      img(LOCAL + "aurelia/fitness-center.webp", 1920, 1080, "Fitness center"),
+      img(LOCAL + "aurelia/living-room.webp", 1920, 1080, "Living room"),
+      img(LOCAL + "aurelia/kitchen.webp", 1920, 1080, "Kitchen"),
+      img(LOCAL + "aurelia/master-bedroom.webp", 1920, 1080, "Master bedroom"),
+      img(LOCAL + "aurelia/master-bathroom.webp", 1920, 1080, "Master bathroom"),
+      img(LOCAL + "aurelia/dusk.webp", 1920, 1080, "Dusk"),
+    ],
+  },
+  {
+    slug: "the-forgotten-district",
+    title: "The Forgotten District",
+    category: "Environments",
+    subtitle: "Dystopian environment, from Blender to Unreal Engine",
+    published: "2025-04-22",
+    description: [
+      "A district that the city left behind: rusted container homes, patched apartment blocks, tangled power lines and rooftop water tanks, slowly being taken back by time.",
+      "I built the environment as a kit of modular buildings and props in Blender, including container houses, apartment blocks, roof sheets, water tanks, AC units, ladders, electric poles, crates and sandbags. I baked them to PBR textures, then assembled, lit and shot the scene in Unreal Engine with Sequencer.",
+      "The goal was environmental storytelling. Every corner should hint at who lived here and why they left.",
+      "My role: concept, modelling, texturing and baking, level layout, lighting, cinematics and edit.",
+    ],
+    software: ["Blender", "Substance 3D Painter", "Unreal Engine", "Premiere Pro", "Photoshop"],
+    cover: A + "087/248/082/large/naren-sq1-0080.jpg",
+    artstation: AS + "6LXJKw",
+    media: [
+      {
+        type: "youtube",
+        id: "kMZ00IcynCM",
+        w: 1280,
+        h: 720,
+        poster: "https://cdnb.artstation.com/p/assets/videos/images/087/252/259/large/naren-maxresdefault.jpg",
+        title: "Greed City — a Dystopian Alley",
+      },
+      img(A + "087/248/082/large/naren-sq1-0080.jpg", 3840, 2160, "Beauty Shot 01"),
+      img(B + "087/248/101/large/naren-sq2-0001.jpg", 3840, 2160, "Beauty Shot 02"),
+      img(A + "087/248/426/large/naren-sq6-0168.jpg", 3840, 2160, "Beauty Shot 03"),
+      img(B + "087/248/501/large/naren-sq7-0103.jpg", 3840, 2160, "Beauty Shot 04"),
+      img(B + "087/248/771/large/naren-sq10-0134.jpg", 3840, 2160, "Beauty Shot 05"),
+      img(B + "087/252/603/large/naren-highresscreenshot00008.jpg", 1924, 1084, "Assets"),
+      img(A + "087/252/616/large/naren-highresscreenshot00011.jpg", 1924, 1084, "Assets"),
+      img(B + "087/252/595/large/naren-highresscreenshot00006.jpg", 1924, 1084, "Assets"),
+    ],
+  },
+  {
     slug: "voidborn",
     title: "Voidborn",
-    category: "Environment & Level Design",
-    subtitle: "Surreal 3D Artwork | Atmospheric Environment & Lighting",
+    category: "Environments",
+    subtitle: "Surreal environment and cinematic lighting",
     published: "2026-10-20",
     description: [
       "Voidborn explores the boundary between consciousness and the unknown through the image of a solitary figure suspended in meditation above an endless geometric landscape. A glowing golden sigil emerges from the darkness behind him, creating a mysterious focal point that suggests a connection to something beyond the physical world.",
@@ -38,7 +110,7 @@ export const works: Work[] = [
       "With this piece, I wanted to create a surreal visual experience that leaves room for interpretation, inviting viewers to question whether the figure has escaped reality, discovered an inner world, or entered something entirely unknown.",
       "Focus: Environment composition, lighting, atmosphere, and cinematic rendering.",
     ],
-    software: [],
+    software: ["Blender", "After Effects", "Photoshop"],
     cover: B + "103/369/139/large/naren-cover-2.webp",
     artstation: AS + "Y884xb",
     media: [
@@ -67,73 +139,72 @@ export const works: Work[] = [
     ],
   },
   {
-    slug: "the-forgotten-district",
-    title: "The Forgotten District",
-    category: "Environment & Level Design",
-    published: "2025-04-22",
-    description: [
-      "The Forgotten District is a dystopian urban environment inspired by abandoned city spaces, industrial decay, and the atmosphere of forgotten streets.",
-      "The project focuses on creating a believable environment through environmental storytelling, detailed props, weathered materials, and cinematic lighting. Every element was designed to contribute to the feeling of a once-active district that has slowly been abandoned and consumed by time.",
-      "My focus for this project was environment modeling, prop creation, texturing, composition, and lighting.",
-    ],
-    software: ["Blender", "Substance Painter", "Unreal Engine"],
-    cover: A + "087/248/082/large/naren-sq1-0080.jpg",
-    artstation: AS + "6LXJKw",
-    media: [
-      {
-        type: "youtube",
-        id: "kMZ00IcynCM",
-        w: 1280,
-        h: 720,
-        poster: "https://cdnb.artstation.com/p/assets/videos/images/087/252/259/large/naren-maxresdefault.jpg",
-        title: "Greed City — a Dystopian Alley",
-      },
-      img(A + "087/248/082/large/naren-sq1-0080.jpg", 3840, 2160, "Beauty Shot 01"),
-      img(B + "087/248/101/large/naren-sq2-0001.jpg", 3840, 2160, "Beauty Shot 02"),
-      img(A + "087/248/426/large/naren-sq6-0168.jpg", 3840, 2160, "Beauty Shot 03"),
-      img(B + "087/248/501/large/naren-sq7-0103.jpg", 3840, 2160, "Beauty Shot 04"),
-      img(B + "087/248/771/large/naren-sq10-0134.jpg", 3840, 2160, "Beauty Shot 05"),
-      img(B + "087/252/603/large/naren-highresscreenshot00008.jpg", 1924, 1084, "Assets"),
-      img(A + "087/252/616/large/naren-highresscreenshot00011.jpg", 1924, 1084, "Assets"),
-      img(B + "087/252/595/large/naren-highresscreenshot00006.jpg", 1924, 1084, "Assets"),
-    ],
-  },
-  {
     slug: "the-last-delivery",
     title: "The Last Delivery",
-    category: "Environment & Level Design",
+    category: "Environments",
+    subtitle: "Environment and robot design",
     published: "2024-12-10",
     description: [
-      "The Last Delivery is a futuristic urban environment that follows a delivery robot moving through the quiet backstreets of a city. With no people in sight, the scene raises a simple question — what happened here, and could this really be its last delivery?",
-      "The project focuses on creating a believable futuristic environment through environmental storytelling, modular architecture, detailed props, weathered materials, and atmospheric lighting. The contrast between the active delivery robot and the silent surroundings helps create a sense of mystery and tells a story within a single scene.",
-      "My focus for this project was environment modeling, prop creation, texturing, composition, lighting, and environmental storytelling.",
+      "A small delivery robot rolls through the empty backstreets of a city at dusk. No one is left to sign for the parcel. Is this its last delivery?",
+      "I designed and modelled the single-wheel robot and built the alley around it: brick facades, roller shutters, AC units, bins, warm practical lamps and layered graffiti. Lighting contrasts the cold dusk sky with small pools of warm lamp light, to keep the robot's world quiet and lonely.",
+      "My role: robot design, environment modelling, texturing, lighting, composition and post-production.",
     ],
-    software: ["Blender", "Substance Painter"],
-    cover: A + "082/739/362/large/naren-r1.jpg",
+    software: ["Blender", "Photoshop"],
+    cover: LOCAL + "last-delivery/r1.webp",
+    coverPosition: "center 85%",
     artstation: AS + "JrbRNa",
     media: [
-      img(A + "082/739/362/large/naren-r1.jpg", 1080, 1080, "Render 1"),
-      img(A + "082/739/356/large/naren-b2.jpg", 1080, 1080, "Robot view 1"),
-      img(B + "082/739/365/large/naren-r2.jpg", 1080, 1080, "Render 2"),
-      img(B + "082/739/367/large/naren-r3.jpg", 1080, 1080, "Environment view 1"),
-      img(A + "082/739/370/large/naren-r5.jpg", 1080, 1080, "Environment view 2"),
-      img(B + "082/739/369/large/naren-r4.jpg", 1080, 1080, "Environment view 3"),
-      img(B + "082/739/371/large/naren-r6.jpg", 1080, 1080, "Environment view 4"),
+      img(LOCAL + "last-delivery/b1.webp", 1920, 1080, "The robot"),
+      img(LOCAL + "last-delivery/r1.webp", 1080, 1080, "The alley"),
+      img(LOCAL + "last-delivery/b2.webp", 1080, 1080, "Robot close-up"),
+      img(LOCAL + "last-delivery/r2.webp", 1080, 1080, "Street view"),
+      img(LOCAL + "last-delivery/r3.webp", 1080, 1080, "Street view"),
+      img(LOCAL + "last-delivery/r4.webp", 1080, 1080, "Street view"),
+      img(LOCAL + "last-delivery/r5.webp", 1080, 1080, "Street view"),
+      img(LOCAL + "last-delivery/r6.webp", 1080, 1080, "Street view"),
       img(A + "082/739/352/large/naren-3.jpg", 1080, 1080, "Process"),
-      img(B + "082/739/353/large/naren-b1.jpg", 1920, 1080, "Robot view 2"),
       img(A + "082/739/412/large/naren-photo-collage-png.jpg", 1920, 1080, "Main inspiration"),
       img(A + "082/739/372/large/naren-screenshot-2024-12-10-105501.jpg", 1919, 1079, "Blender viewport"),
       img(A + "082/739/378/large/naren-screenshot-2024-12-10-113101.jpg", 1919, 1079, "Blender wireframe view"),
     ],
   },
   {
+    slug: "boult-airpods",
+    title: "Boult AirPods: Product Film",
+    category: "Product Visualization",
+    subtitle: "Product film and stills",
+    published: "2024-12-08",
+    description: [
+      "A short advertising-style film and stills for Boult wireless earbuds. I modelled the case and buds to match the real product, built the materials (soft-touch plastic, gloss and metal accents), and lit them like a studio commercial against a graphic ring light.",
+      "My role: modelling, materials, lighting, animation and rendering.",
+      "Fan work, not affiliated with Boult.",
+    ],
+    software: ["Blender"],
+    cover: B + "082/678/447/large/naren-earbuds.jpg",
+    artstation: AS + "0lBOB8",
+    media: [
+      img(B + "082/678/447/large/naren-earbuds.jpg", 2560, 1440, "Render 01"),
+      {
+        type: "video",
+        src: "https://cdn.artstation.com/p/video_sources/002/318/627/vid.mp4",
+        w: 1920,
+        h: 1086,
+        poster: "https://cdnb.artstation.com/p/assets/video_clips/images/082/678/449/large/naren-thumb.jpg",
+        title: "Product animation",
+      },
+      img(B + "082/678/443/large/naren-screenshot-2024-12-08-100222-qdv-rvuwo-transformed.jpg", 4000, 2248, "Render 02"),
+      img(B + "082/678/445/large/naren-screenshot-2024-12-08-100135-transformed.jpg", 4000, 2248, "Render 03"),
+    ],
+  },
+  {
     slug: "realme-earphones",
-    title: "Realme Earphones",
-    category: "Product Design",
-    subtitle: "3D Product Model",
+    title: "Realme Buds Wired",
+    category: "Product Visualization",
+    subtitle: "Product modelling and studio lighting",
     published: "2024-10-29",
     description: [
-      "This 3D model of Realme earphones is created using Blender, with the aim to mimic the real-life product as closely as possible. The model includes key components such as the earbuds, the wire, and the 3-button remote, and an effort to replicate the design, textures, and materials of the actual product.",
+      "A studio render study of Realme wired earphones: magnetic earbuds, the cable and the three-button remote. I matched the shapes from real reference photos and focused on clean hard-surface topology, believable rubber and plastic materials, and dramatic low-key lighting.",
+      "Fan work, not affiliated with Realme.",
     ],
     software: ["Blender"],
     cover: B + "081/434/537/large/naren-4-2.jpg",
@@ -151,13 +222,13 @@ export const works: Work[] = [
   },
   {
     slug: "motolube-oil-bottle",
-    title: "Motolube 4T Oil Bottle",
-    category: "Product Design",
-    subtitle: "Realistic 3D Product Model",
+    title: "Motolube 4T: Packaging Render",
+    category: "Product Visualization",
+    subtitle: "Advertising packshot",
     published: "2025-02-11",
     description: [
-      "This 3D model of a Motolube 4T engine oil bottle is created using Blender, with a focus on achieving high realism. The model captures key details, including the bottle shape, cap, label design, and material properties.",
-      "Efforts were made to replicate the plastic texture, reflective surface, and printed branding to match a real-life product as closely as possible. The lighting and rendering were set up to enhance the presentation, making it suitable for product visualization and advertisement purposes.",
+      "A packshot of a Motolube 4T 20W-40 engine oil bottle, made for advertising use. I modelled the bottle and cap from reference, applied the label artwork with correct curvature, and set up soft studio lighting to show the plastic's satin finish and the red cap.",
+      "Fan work, not affiliated with Motolube.",
     ],
     software: ["Blender"],
     cover: A + "084/802/374/large/naren-out.jpg",
@@ -170,41 +241,13 @@ export const works: Work[] = [
     ],
   },
   {
-    slug: "boult-airpods",
-    title: "Boult AirPods",
-    category: "Product Design",
-    subtitle: "3D Product Model & Animation",
-    published: "2024-12-08",
-    description: [
-      "This 3D model of Boult AirPods is created using Blender, with a focus on accurately replicating the design, textures, and materials of the actual product.",
-      "The animation is designed to resemble a high-end advertisement, capturing the sleek design and premium feel of the actual product — perfect for showcasing the product's design and style.",
-    ],
-    software: ["Blender"],
-    cover: B + "082/678/443/large/naren-screenshot-2024-12-08-100222-qdv-rvuwo-transformed.jpg",
-    artstation: AS + "0lBOB8",
-    media: [
-      img(B + "082/678/447/large/naren-earbuds.jpg", 2560, 1440, "Render 01"),
-      {
-        type: "video",
-        src: "https://cdn.artstation.com/p/video_sources/002/318/627/vid.mp4",
-        w: 1920,
-        h: 1086,
-        poster: "https://cdnb.artstation.com/p/assets/video_clips/images/082/678/449/large/naren-thumb.jpg",
-        title: "Product animation",
-      },
-      img(B + "082/678/443/large/naren-screenshot-2024-12-08-100222-qdv-rvuwo-transformed.jpg", 4000, 2248, "Render 02"),
-      img(B + "082/678/445/large/naren-screenshot-2024-12-08-100135-transformed.jpg", 4000, 2248, "Render 03"),
-    ],
-  },
-  {
     slug: "interior-design",
-    title: "Living Hall Interior",
-    category: "Interior Design",
-    subtitle: "3D Interior Design",
+    title: "Living Hall: Interior Study",
+    category: "Architectural Visualization",
+    subtitle: "Early interior study",
     published: "2024-11-26",
     description: [
-      "This 3D model of a cozy hall interior is created using Blender, with the aim to accurately represent the real-life space as closely as possible. The model includes key elements such as a plush couch, a tea table, a modern TV, and various decorative items.",
-      "An effort has been made to replicate the design, textures, and materials of a typical living hall, aiming to create a realistic and immersive atmosphere.",
+      "An early interior study of a family living hall, with a sofa, coffee table, TV wall and decor, modelled and lit in Blender. It's the starting point for my later luxury interior work in D5 Render.",
     ],
     software: ["Blender"],
     cover: A + "088/023/106/large/naren-5555555.jpg",
@@ -222,7 +265,7 @@ export const works: Work[] = [
     slug: "echoes-of-the-chola-empire",
     title: "Echoes of the Chola Empire",
     category: "Concept Art",
-    subtitle: "2D Digital Painting",
+    subtitle: "2D digital painting",
     published: "2024-10-30",
     description: [
       "This 2D digital painting is a concept art piece depicting a rising hero standing amidst the ruins of an ancient Chola city. The central figure, inspired by the valor and spirit of ancient heroes, stands tall upon the remains of the city, looking towards the future. The project takes its primary inspiration and visual reference from the movie Aayirathil Oruvan.",
@@ -231,6 +274,7 @@ export const works: Work[] = [
     ],
     software: [],
     cover: B + "081/439/263/large/naren-1.jpg",
+    coverPosition: "center 30%",
     artstation: AS + "YG8w4w",
     media: [
       img(B + "081/439/263/large/naren-1.jpg", 2356, 2356, "Final"),

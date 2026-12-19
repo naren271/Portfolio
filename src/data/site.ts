@@ -1,20 +1,7 @@
 // ✏️ EDIT YOUR PORTFOLIO CONTENT HERE.
 // Images: ArtStation links work directly, or put files in /public/images and use "/images/file.jpg".
 
-export type Project = {
-  title: string;
-  category: string;
-  description: string;
-  tags: string[];
-  slug: string; // its page is /work/<slug> (see src/data/work.ts)
-  github?: string;
-  image?: string;
-  imagePosition?: string; // which part of the image to keep in view, e.g. "center", "top"
-  accent: "s1" | "s2" | "s3" | "s4";
-};
-
 export type Skill = {
-  area: string;
   tools: string;
   title: string;
   summary: string;
@@ -24,22 +11,19 @@ export type Skill = {
 const ARTSTATION = "https://naren27.artstation.com";
 
 export const site = {
-  heroName: "NAREN", // big stretchy hero text
+  heroName: "Naren", // the big name on the first screen
   fullName: "Naren R",
-  initials: ["N", "R"],
-  title: "3D Artist | Environment & Visualisation",
-  tagline: "Building worlds, one frame at a time.",
-  intro:
-    "3D Artist crafting cinematic environments, product visuals and concept art — with a focus on lighting, atmosphere and storytelling.",
-  heroLine: "Every scene tells a story.",
+  title: "3D Artist",
+  intro: "I build architecture, environments and products in 3D, and light them until they feel real.",
 
+  // From Naren's own words: "Pressure is privilege."
+  philosophyTitle: "Pressure is privilege",
   philosophy:
-    "I believe a single frame can tell an entire story. Through light, atmosphere and the small details of weathered materials, I build worlds that make you wonder what happened there — and what comes next.",
+    "A model becomes a place when someone could be living in it. So I look for the sun crossing the floor, the right scale, the small signs of everyday life. When an image still feels flat, I go back in until it comes alive.",
   philosophyImage:
     "https://cdnb.artstation.com/p/assets/images/images/103/368/957/large/naren-cover-image.webp",
 
-  projectsLead:
-    "From surreal dreamscapes to abandoned cities — environments, products and concept art crafted with light, mood and story.",
+  projectsLead: "Architecture, environments, products and concept art.",
 
   email: "naren271r@gmail.com",
   // Web3Forms access key: makes the contact form send straight to the email above.
@@ -52,91 +36,33 @@ export const site = {
 
   socials: [{ label: "ArtStation", href: ARTSTATION }],
 
-  projects: [
-    {
-      title: "Voidborn",
-      category: "Surreal 3D Artwork",
-      description:
-        "A solitary figure suspended in meditation above an endless geometric landscape, with a glowing golden sigil rising from the dark. A study in isolation, transcendence and otherworldly energy.",
-      tags: ["Lighting", "Atmosphere", "Cinematic Render"],
-      slug: "voidborn",
-      image: "https://cdnb.artstation.com/p/assets/images/images/103/369/139/large/naren-cover-2.webp",
-      accent: "s1",
-    },
-    {
-      title: "The Forgotten District",
-      category: "Environment Design",
-      description:
-        "A dystopian urban environment inspired by abandoned city spaces and industrial decay — a once-busy district slowly consumed by time, told through props, weathered materials and cinematic light.",
-      tags: ["Blender", "Substance Painter", "Unreal Engine"],
-      slug: "the-forgotten-district",
-      image: "https://cdna.artstation.com/p/assets/images/images/087/248/082/large/naren-sq1-0080.jpg",
-      accent: "s4",
-    },
-    {
-      title: "The Last Delivery",
-      category: "Environment Design",
-      description:
-        "A delivery robot moves through the silent backstreets of a futuristic city with no people in sight. What happened here — and could this really be its last delivery?",
-      tags: ["Blender", "Substance Painter", "Storytelling"],
-      slug: "the-last-delivery",
-      image: "https://cdna.artstation.com/p/assets/images/images/082/739/362/large/naren-r1.jpg",
-      accent: "s2",
-    },
-    {
-      title: "Boult AirPods",
-      category: "Product Visualisation",
-      description:
-        "A product model and animation styled like a high-end advertisement, capturing the sleek design, materials and premium feel of the real earbuds.",
-      tags: ["Blender", "Product Render", "Animation"],
-      slug: "boult-airpods",
-      image:
-        "https://cdnb.artstation.com/p/assets/images/images/082/678/443/large/naren-screenshot-2024-12-08-100222-qdv-rvuwo-transformed.jpg",
-      accent: "s3",
-    },
-    {
-      title: "Echoes of the Chola Empire",
-      category: "Concept Art",
-      description:
-        "A 2D digital painting of a hero rising amid the ruins of an ancient Chola city — capturing loss, resilience and hope as a forgotten empire's legacy is carried into the future.",
-      tags: ["Digital Painting", "Concept Art", "Character"],
-      slug: "echoes-of-the-chola-empire",
-      image: "https://cdnb.artstation.com/p/assets/images/images/081/439/263/large/naren-1.jpg",
-      imagePosition: "center 30%",
-      accent: "s1",
-    },
-  ] satisfies Project[],
 
   skills: [
     {
-      area: "Environment & Level Design",
-      tools: "Blender · Substance Painter · Unreal Engine",
-      title: "Environment Art",
-      summary:
-        "Believable worlds built through environmental storytelling — from abandoned districts to futuristic backstreets.",
-      points: [
-        "Modular architecture and detailed prop creation",
-        "Weathered, story-driven materials and texturing",
-        "Composition and cinematic lighting",
-      ],
+      tools: "Blender, D5 Render",
+      title: "Architectural visualization",
+      summary: "Complete projects from tower to bedside lamp, delivered as stills and short films.",
+      points: ["Exterior and interior modelling", "Natural daylight and dusk lighting", "Camera work and film edit"],
     },
     {
-      area: "Product Design",
+      tools: "Blender, Substance 3D Painter, Unreal Engine",
+      title: "Environment art",
+      summary: "Modular worlds where every prop hints at who was there before you.",
+      points: ["Modular building kits and props", "Baked PBR textures", "Level layout, lighting and cinematics"],
+    },
+    {
       tools: "Blender",
-      title: "Product Visualisation",
-      summary: "Photoreal product models and ad-style animations that mimic the real product as closely as possible.",
-      points: [
-        "Accurate modelling of shape, details and labels",
-        "Realistic plastic, metal and reflective materials",
-        "Advertisement-style renders and animation",
-      ],
+      title: "Product visualization",
+      summary: "Models matched to the real product and lit like a studio commercial.",
+      points: ["Modelling from reference", "Plastic, rubber and metal materials", "Ad-style animation"],
     },
     {
-      area: "Concept Art & Interiors",
-      tools: "Digital Painting · Blender",
-      title: "Concept & Interior Design",
-      summary: "Digital paintings that explore story and history, plus cosy, true-to-life interior scenes.",
-      points: ["Character and environment concept painting", "Interior layout, furnishing and lighting"],
+      tools: "Blender, Substance 3D Painter, Unity",
+      title: "3D for XR training",
+      summary: "At Next XR India (2025 to 2026) I led 3D asset work on XR training modules.",
+      points: ["Reviewed models and textures before delivery", "Optimized assets for VR"],
     },
   ] satisfies Skill[],
+
+  education: "MSc Game Technology, ICAT Bangalore. Multimedia Production Technology, GRI.",
 };

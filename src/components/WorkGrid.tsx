@@ -32,13 +32,13 @@ export default function WorkGrid() {
         ))}
       </div>
       <div className="w-grid">
-        {shown.map((w) => {
+        {shown.map((w, i) => {
           const videos = w.media.filter((m) => m.type !== "image").length;
           const images = w.media.length - videos;
           return (
             <Link key={w.slug} href={`/work/${w.slug}`} className="w-tile">
               <div className="w-img">
-                <Image src={w.cover} alt={w.title} fill sizes="(min-width: 1100px) 400px, (min-width: 700px) 50vw, 100vw" />
+                <Image src={w.cover} alt={w.title} fill priority={i < 3} sizes="(min-width: 1100px) 400px, (min-width: 700px) 50vw, 100vw" />
               </div>
               <div className="w-meta">
                 <span className="p-cat">{w.category}</span>

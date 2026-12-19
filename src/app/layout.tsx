@@ -1,37 +1,34 @@
 import type { Metadata } from "next";
-import { Inter, Poppins, Josefin_Sans, Space_Grotesk, Roboto_Flex } from "next/font/google";
+import { Josefin_Sans } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
 import StaggeredMenu from "@/components/StaggeredMenu";
 import Footer from "@/components/Footer";
+import Robot from "@/components/Robot";
 import { site } from "@/data/site";
+import { works } from "@/data/work";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-poppins" });
+// One family for everything, the one Naren chose
 const josefin = Josefin_Sans({ subsets: ["latin"], variable: "--font-josefin" });
-const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk" });
-// Variable font with weight + width axes — powers the stretchy hero name.
-// (Optical size is left out: at huge sizes it turns the thinnest letters into invisible hairlines.)
-const flex = Roboto_Flex({ subsets: ["latin"], axes: ["wdth"], variable: "--font-flex" });
 
 export const metadata: Metadata = {
   title: `${site.fullName} — ${site.title}`,
   description: site.intro,
+  // The public address, set by the deploy workflow, so shared links show a preview image
+  metadataBase: process.env.SITE_ORIGIN ? new URL(process.env.SITE_ORIGIN) : undefined,
+  openGraph: { images: [works[0].cover] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${poppins.variable} ${josefin.variable} ${grotesk.variable} ${flex.variable}`}
-    >
+    <html lang="en" className={josefin.variable}>
       <body>
         <SmoothScroll>
           <div id="top" aria-hidden="true" />
-          <div className="noise" aria-hidden="true" />
           <StaggeredMenu />
           {children}
           <Footer />
+          <Robot />
         </SmoothScroll>
       </body>
     </html>

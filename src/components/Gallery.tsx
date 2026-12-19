@@ -23,7 +23,7 @@ function YouTube({ m }: { m: Extract<Media, { type: "youtube" }> }) {
     />
   ) : (
     <button className="yt" onClick={() => setPlay(true)} aria-label={`Play video: ${m.title}`}>
-      <Image src={m.poster} alt="" fill sizes="(min-width: 1280px) 1200px, 100vw" />
+      <Image src={m.poster} alt="" fill priority sizes="(min-width: 1280px) 1200px, 100vw" />
       <span className="yt-play" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
           <path d="M8 5v14l11-7z" />
@@ -127,14 +127,14 @@ export default function Gallery({ media, title }: { media: Media[]; title: strin
           <div className="lb-img" onClick={(e) => e.stopPropagation()}>
             <Image key={current.src} src={current.src} alt={current.title || title} fill sizes="100vw" />
           </div>
-          <div className="lb-bar" onClick={(e) => e.stopPropagation()}>
+          {images.length > 1 && <div className="lb-bar" onClick={(e) => e.stopPropagation()}>
             <button onClick={() => step(-1)} aria-label="Previous image">←</button>
             <span>
               {open! + 1} / {images.length}
               {current.title && <em> · {current.title}</em>}
             </span>
             <button onClick={() => step(1)} aria-label="Next image">→</button>
-          </div>
+          </div>}
           <button className="lb-close" onClick={close} aria-label="Close">
             ✕
           </button>

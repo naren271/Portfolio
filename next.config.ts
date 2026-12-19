@@ -8,6 +8,7 @@ const basePath = process.env.BASE_PATH ?? "";
 const nextConfig: NextConfig = {
   output: "export", // build to the /out folder as static files
   basePath,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath }, // for files in /public, which Next.js does not prefix by itself
   trailingSlash: true, // /work/voidborn/ → /work/voidborn/index.html, which GitHub Pages serves directly
   // GitHub Pages can't resize images, so they load straight from Naren's ArtStation
   images: { unoptimized: true },

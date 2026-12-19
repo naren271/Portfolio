@@ -20,7 +20,7 @@ export default function ScrollExpand() {
         if (!motionOK()) {
           gsap.set(q(".sx-frame"), { clipPath: "inset(0% 0% round 0px)" });
           gsap.set(q(".sx-media"), { scale: 1, filter: "blur(0px)" });
-          gsap.set(q(".sx-title, .sx-hint"), { opacity: 0 });
+          gsap.set(q(".sx-title"), { opacity: 0 });
           gsap.set(q(".sx-overlay"), { opacity: 1 });
           return;
         }
@@ -30,7 +30,6 @@ export default function ScrollExpand() {
         });
         tl.fromTo(q(".sx-frame"), { clipPath: start }, { clipPath: "inset(0% 0% round 0px)", duration: 1, ease: "power2.inOut" }, 0)
           .fromTo(q(".sx-media"), { scale: 1.35, filter: "blur(8px)" }, { scale: 1, filter: "blur(0px)", duration: 1, ease: "power2.inOut" }, 0)
-          .fromTo(q(".sx-hint"), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0)
           .fromTo(q(".sx-title"), { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.25, duration: 0.45 }, 0)
           .fromTo(q(".sx-scrim"), { opacity: 0.25 }, { opacity: 0.6, duration: 0.4 }, 0.6)
           .fromTo(q(".sx-overlay"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25 }, 0.7)
@@ -54,16 +53,12 @@ export default function ScrollExpand() {
             <div className="sx-scrim" />
             <div className="sx-overlay">
               <div>
-                <span className="k">The Philosophy</span>
+                <h2>{site.philosophyTitle}</h2>
                 <p>{site.philosophy}</p>
               </div>
             </div>
           </div>
-          <h2 className="sx-title">The Philosophy</h2>
-          <div className="sx-hint">
-            <i />
-            <span>Scroll to expand</span>
-          </div>
+          <p className="sx-title" aria-hidden="true">{site.philosophyTitle}</p>
         </div>
       </div>
     </section>

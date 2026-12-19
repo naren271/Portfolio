@@ -31,6 +31,7 @@ jobs:
         env:
           # The repository's path on github.io, e.g. "/naren-portfolio" (empty for username.github.io)
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

@@ -6,7 +6,7 @@ export default function Footer() {
     <footer>
       <div className="sec-inner">
         <span>
-          © {new Date().getFullYear()} {site.fullName}. Crafted with passion.
+          © {new Date().getFullYear()} {site.fullName}
         </span>
         <a href="#top" className="to-top">
           Back to top <i>↑</i>

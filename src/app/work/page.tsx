@@ -12,8 +12,7 @@ export default function WorkPage() {
     <main className="work-page">
       <div className="container">
         <header className="w-head">
-          <span className="eyebrow">Portfolio</span>
-          <h1>All Work</h1>
+          <h1>All work</h1>
           <p>{site.projectsLead}</p>
         </header>
         <WorkGrid />

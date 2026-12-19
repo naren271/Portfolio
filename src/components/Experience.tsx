@@ -5,20 +5,16 @@ import { site } from "@/data/site";
 export default function Experience() {
   return (
     <section id="expertise" className="sec">
-      <div className="topline" />
-      <div className="ember-blur" />
       <div className="sec-inner">
         <Reveal>
-          <div className="eyebrow">Expertise</div>
-          <h2>What I Do</h2>
-          <p className="sec-lead">The disciplines and tools behind every frame.</p>
+          <h2>What I do</h2>
+          <p className="sec-lead">{site.education}</p>
         </Reveal>
         <div className="exp-list">
           {site.skills.map((s) => (
             <Reveal className="exp-item" key={s.title}>
               <div className="exp-meta">
-                <span className="when">{s.tools}</span>
-                <span className="org">{s.area}</span>
+                {s.tools}
               </div>
               <div className="exp-body">
                 <h3>{s.title}</h3>

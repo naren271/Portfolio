@@ -66,10 +66,11 @@ async function Project({
   return (
     <>
       <header className="pp-head">
-        <span className="eyebrow">{w.category}</span>
         <h1>{w.title}</h1>
-        {w.subtitle && <p className="pp-sub">{w.subtitle}</p>}
+        <p className="pp-sub">{w.subtitle}</p>
       </header>
+
+      <Gallery media={w.media.slice(0, 1)} title={w.title} />
 
       <div className="pp-info">
         <div className="pp-desc">
@@ -98,18 +99,20 @@ async function Project({
               </div>
             )}
           </dl>
-          <a
-            href={w.artstation}
+          {w.artstation && (
+            <a
+              href={w.artstation}
             className="btn btn-ghost"
             target="_blank"
             rel="noopener noreferrer"
           >
             <ArtStationIcon /> View on ArtStation
           </a>
+          )}
         </aside>
       </div>
 
-      <Gallery media={w.media} title={w.title} />
+      <Gallery media={w.media.slice(1)} title={w.title} />
 
       <nav className="pp-next" aria-label="More projects">
         <Link href={`/work/${prev.slug}`} className="pp-nav prev">

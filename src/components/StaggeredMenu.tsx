@@ -16,7 +16,7 @@ function NavLink(props: React.ComponentProps<"a"> & { href: string }) {
 // "/#x" links become plain "#x" on the home page so they scroll smoothly instead of reloading
 const items = [
   { label: "Projects", href: "/#projects" },
-  { label: "All Work", href: "/work" },
+  { label: "All work", href: "/work" },
   { label: "Expertise", href: "/#expertise" },
   { label: "Contact", href: "/#contact" },
 ];
@@ -29,7 +29,6 @@ export default function StaggeredMenu() {
   const layersRef = useRef<HTMLDivElement[]>([]);
   const panelRef = useRef<HTMLElement>(null);
   const labelsRef = useRef<HTMLSpanElement[]>([]);
-  const numsRef = useRef<HTMLSpanElement[]>([]);
   const socialsRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
@@ -52,7 +51,6 @@ export default function StaggeredMenu() {
           { yPercent: 0, rotate: 0, duration: 1, ease: "power4.out", stagger: 0.1 },
           "-=0.4",
         )
-        .fromTo(numsRef.current, { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.08 }, "<+0.3")
         .fromTo(socialsRef.current, { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, "<");
     } else {
       tl.to([panel, ...[...layers].reverse()], {
@@ -96,10 +94,13 @@ export default function StaggeredMenu() {
     <>
       <header className="sm-header">
         <NavLink href={isHome ? "#top" : "/"} className="logo" aria-label="Home">
-          <b>{site.initials[0]}</b>
-          {site.initials[1]}
-          <b>.</b>
+          {site.fullName}.
         </NavLink>
+        <nav className="sm-nav" aria-label="Main">
+          {items.map((it) => (
+            <NavLink key={it.href} href={isHome && it.href.startsWith("/#") ? it.href.slice(1) : it.href}>{it.label}</NavLink>
+          ))}
+        </nav>
         <Magnetic>
           <button
             className="sm-toggle"
@@ -110,7 +111,7 @@ export default function StaggeredMenu() {
           >
             <span className="sm-toggle-textWrap" aria-hidden="true">
               <span className="sm-toggle-textInner">
-                <span>Dive In</span>
+                <span>Menu</span>
                 <span>Close</span>
               </span>
             </span>
@@ -130,9 +131,6 @@ export default function StaggeredMenu() {
               <NavLink className="sm-item" href={href} onClick={() => !href.startsWith("#") && setMenu(false)}>
                 <span className="sm-item-label" ref={(el) => { if (el) labelsRef.current[i] = el; }}>
                   {it.label}
-                </span>
-                <span className="sm-num" ref={(el) => { if (el) numsRef.current[i] = el; }}>
-                  {String(i + 1).padStart(2, "0")}
                 </span>
               </NavLink>
             </li>

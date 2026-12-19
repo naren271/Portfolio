@@ -92,6 +92,10 @@ body:has(.loader) :is(main, footer, .sm-header) { opacity: 0; visibility: hidden
 .robot { position: absolute; left: 0; transform-origin: 50% 92.857%; /* the floor: 1.3 of 1.4 */ bottom: calc(var(--floor) - 0.1 * var(--robot)); width: calc(var(--robot) * 2.2); height: calc(var(--robot) * 1.4); pointer-events: none; }
 .robot-hero { --robot: clamp(120px, 23svh, 220px); } /* same as --hero-robot */
 @media (max-width: 899px) { .robot-hero { --robot: clamp(104px, 19svh, 160px); } }
+@media (max-width: 430px) {
+  :root { --robot: 26px; --narrow-hero-robot: clamp(92px, 16svh, 128px); }
+  .robot-hero { --robot: var(--narrow-hero-robot); }
+}
 .robot-intro { --robot: clamp(130px, 27svh, 260px); bottom: calc(54% - 0.1 * var(--robot)); }
 
 /* =========================================================
@@ -354,7 +358,9 @@ main, footer { transition: opacity 0.8s, visibility 0.8s, filter 0.4s; }
   #package { left: 2%; }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 430px) {
+  #hero { --hero-robot: var(--narrow-hero-robot); }
+  .hero-foot { max-width: calc(100% - 24px); }
   .hero-buttons { gap: 8px; }
   .hero-buttons .btn { padding-inline: 15px; font-size: 14px; }
 }

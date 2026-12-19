@@ -8,6 +8,7 @@ type Status = "idle" | "sending" | "sent" | "error";
 
 export default function Contact() {
   const [status, setStatus] = useState<Status>("idle");
+  const [emailDraft, setEmailDraft] = useState("");
   const emailLink = `mailto:${site.email}`;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -24,24 +25,27 @@ export default function Contact() {
       return;
     }
 
+    const subject = `Portfolio enquiry from ${name}`;
+    setEmailDraft(`${emailLink}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${message}\n\n${name}\n${email}`)}`);
+    fields.delete("company");
+    fields.set("name", name);
+    fields.set("email", email);
+    fields.set("message", message);
+    fields.set("access_key", site.formKey);
+    fields.set("subject", subject);
+    fields.set("from_name", `${site.fullName} Portfolio`);
     setStatus("sending");
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({
-          access_key: site.formKey,
-          subject: `Portfolio enquiry from ${name}`,
-          from_name: `${site.fullName} Portfolio`,
-          name,
-          email,
-          message,
-        }),
+        body: fields,
       });
       const result = await response.json();
       if (!response.ok || result?.success !== true) throw new Error("Submission failed");
       form.reset();
+      setEmailDraft("");
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -92,8 +96,8 @@ export default function Contact() {
             <div role="alert">
               {status === "error" && (
                 <p className="form-status error">
-                  The form couldn’t confirm your message. Your text is still here. Try again or email{" "}
-                  <a href={emailLink}>{site.email}</a> directly.
+                  The form couldn’t confirm your message. Your text is still here. Try again or{" "}
+                  <a href={emailDraft || emailLink}>open an email draft</a>.
                 </p>
               )}
             </div>

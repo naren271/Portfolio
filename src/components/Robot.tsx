@@ -53,6 +53,7 @@ export default function Robot() {
         let shown = 0; // 0: as on the first screen, 1: the small corner robot
         let follow = 0; // 1: moves with the page, only while it delivers
 
+        const narrow = window.matchMedia("(max-width: 430px)");
         const width = () => document.body.clientWidth; // without the scrollbar, also while the loader hides it
         const parcel = () => document.getElementById("package") as HTMLCanvasElement | null;
         const size = () => canvas.clientHeight / 1.4; // height of the robot in pixels
@@ -76,7 +77,7 @@ export default function Robot() {
           robot.setStage(stage.v);
           const home = phase !== "intro" && Boolean(parcel());
           const ease = moving ? 1 - Math.exp(-dt * 16) : 1;
-          const goal = home && phase === "rest" ? gsap.utils.clamp(0, 1, window.scrollY / (window.innerHeight * 0.2)) : 0;
+          const goal = home && phase === "rest" ? gsap.utils.clamp(0, 1, window.scrollY / (window.innerHeight * (narrow.matches ? 0.1 : 0.2))) : 0;
           shown += (goal - shown) * ease;
           follow += ((phase === "deliver" ? 1 : 0) - follow) * ease;
           // First smaller and to the edge, then down, so the buttons can pass it on a phone

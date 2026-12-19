@@ -7,7 +7,7 @@ import { gsap, motionOK } from "@/lib/motion";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH;
 
 /** The robot from The Last Delivery. It stands on the loading bar (wireframe, clay, materials), delivers a
- *  package on the home page, then stays in the corner of every page and looks at the pointer. */
+ *  package beside "View my work", then waits in the corner of every page and looks at the pointer. */
 export default function Robot() {
   const home = usePathname() === "/";
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -26,7 +26,10 @@ export default function Robot() {
     const moving = motionOK();
     let cleanup = () => {};
     let alive = true;
-    const show = () => setOpen(true);
+    const show = () => {
+      setOpen(true);
+      window.dispatchEvent(new Event("site:open")); // starts the smoke
+    };
     // Slow connection or graphics card: open the page anyway, the robot drives in when it is ready
     let opened = !homeRef.current;
     const limit = setTimeout(() => {
@@ -39,95 +42,129 @@ export default function Robot() {
         const files = await loadRobot(`${BASE}/models/last-delivery-robot.glb`, `${BASE}/models/robot-light.webp`);
         if (!alive) return;
         const robot = createRobot(canvas, files);
-        clearTimeout(limit);
         const { pose } = robot;
         const stage = { v: 3 };
         let phase: "intro" | "deliver" | "rest" = "rest";
         let timeline: gsap.core.Timeline | undefined;
         let pointer: { x: number; y: number } | null = null;
-        let away = false;
+        let delivered = false;
+        let floor = 0; // where it stands on the first screen, or in the corner of other pages
+        let small = { size: 1, floor: 0 }; // the corner robot, which fits in the page margin
+        let shown = 0; // 0: as on the first screen, 1: the small corner robot
+        let follow = 0; // 1: moves with the page, only while it delivers
 
         const width = () => document.body.clientWidth; // without the scrollbar, also while the loader hides it
         const parcel = () => document.getElementById("package") as HTMLCanvasElement | null;
         const size = () => canvas.clientHeight / 1.4; // height of the robot in pixels
-        /** Where it rests: in the empty margin beside the content. Small screens have none, so it half hides. */
-        const corner = () => {
-          const w = width();
-          const x = w >= 1024 ? w - Math.min(Math.max(56, w / 2 - 576) / 2, 90) : away ? w + size() * 0.07 : w - 16 - size() * 0.27;
-          return x * robot.unit;
+        const scrolledOn = () => window.scrollY > window.innerHeight * 0.25;
+        const corner = () => (parcel() ? width() - size() * 0.7 : width() - small.size * 0.53) * robot.unit;
+        /** Reads both sizes and floors from the CSS. The canvas floor is 0.1 robot above its bottom edge. */
+        const place = () => {
+          const ground = () => canvas.offsetTop + size() * 1.3;
+          const p = parcel();
+          canvas.classList.remove("robot-hero");
+          canvas.style.top = "";
+          small = { size: size(), floor: ground() };
+          floor = small.floor;
+          if (!p) return;
+          canvas.classList.add("robot-hero");
+          floor = p.offsetTop + p.offsetHeight;
+          canvas.style.top = `${floor - size() * 1.3}px`;
+          p.style.transform = `translateY(${size() * 0.1}px)`;
         };
         const draw = (time = 0, dt = 1) => {
           robot.setStage(stage.v);
-          const x = pose.x / robot.unit;
-          const r = size();
-          const headY = canvas.offsetTop + r * 0.58;
+          const home = phase !== "intro" && Boolean(parcel());
+          const ease = moving ? 1 - Math.exp(-dt * 16) : 1;
+          const goal = home && phase === "rest" ? gsap.utils.clamp(0, 1, window.scrollY / (window.innerHeight * 0.2)) : 0;
+          shown += (goal - shown) * ease;
+          follow += ((phase === "deliver" ? 1 : 0) - follow) * ease;
+          // First smaller and to the edge, then down, so the buttons can pass it on a phone
+          const shrink = gsap.parseEase("sine.inOut")(Math.min(1, shown * 2));
+          const down = gsap.parseEase("sine.inOut")(Math.max(0, shown * 2 - 1));
+          const full = size();
+          const scale = gsap.utils.interpolate(1, small.size / full, shrink);
+          const x = pose.x / robot.unit + (full * 0.7 - small.size * 0.53) * shrink;
+          const y = (small.floor - floor) * down - window.scrollY * follow;
+          const r = full * scale;
+          const feet = phase === "intro" ? canvas.offsetTop + full * 1.3 : floor + y;
           const dx = pointer ? pointer.x - x : 0;
-          const dy = pointer ? pointer.y - headY : 0;
+          const dy = pointer ? pointer.y - (feet - r * 0.72) : 0;
           const aim = pointer && { yaw: Math.atan2(dx, r * 1.3), pitch: Math.atan2(dy, Math.hypot(dx, r * 1.3)) };
           robot.update(time, dt, aim);
-          canvas.style.transform = `translateX(${x - canvas.clientWidth / 2}px)`;
+          canvas.style.transform = `translate(${x - canvas.clientWidth / 2}px, ${y}px) scale(${scale})`;
         };
         const tick = (time: number, delta: number) => draw(time, delta / 1000);
 
-        const rest = (duration: number) => {
+        const rest = () => {
           timeline?.kill();
           phase = "rest";
           gsap.killTweensOf(pose);
-          const end = { x: corner(), yaw: -0.6, lean: 0, nod: 0, look: 0, idle: 1 };
-          if (duration) gsap.to(pose, { ...end, duration, ease: "power2.out" });
-          else Object.assign(pose, end);
+          Object.assign(pose, { x: corner(), yaw: -0.6, lean: 0, nod: 0, look: 0, idle: moving ? 1 : 0 });
           const p = parcel();
-          if (p) robot.paintPackage(p);
+          if (p) robot.paintPackage(p); // also takes it off the robot
+          else robot.unload();
+        };
+        /** Takes its place on this page. At the top of the home page it brings the package first. */
+        const settle = () => {
+          place();
+          robot.resize();
+          shown = follow = 0;
+          draw(); // the package is photographed with the finished materials on
+          const p = parcel();
+          if (!p || delivered || !moving || scrolledOn()) {
+            rest();
+            shown = p && scrolledOn() ? 1 : 0;
+          } else {
+            timeline?.kill();
+            const r = p.getBoundingClientRect();
+            robot.load((width() + size() * 0.6) * robot.unit, (r.left + r.width / 2) * robot.unit);
+            p.width = 0; // no package on the floor yet
+            phase = "deliver";
+            follow = 1;
+            timeline = robot.deliver(corner(), () => robot.paintPackage(p)).timeScale(1.25).call(() => void (phase = "rest"));
+          }
+          delivered = true;
+          draw();
         };
         const enter = () => {
+          clearTimeout(limit);
           canvas.classList.remove("robot-intro");
-          robot.resize();
           last = key();
           show();
-          const p = parcel();
-          const edge = (width() + size()) * robot.unit;
-          if (!p || !moving || window.scrollY > 80) {
-            pose.x = edge;
-            draw(); // the package is photographed with the finished materials on
-            rest(moving ? 1.6 : 0);
-            return draw();
-          }
-          const r = p.getBoundingClientRect();
-          robot.load(edge, (r.left + r.width / 2) * robot.unit);
-          phase = "deliver";
-          timeline = gsap.timeline().call(() => {
-            timeline = robot.deliver(corner(), () => robot.paintPackage(p)).call(() => void (phase = "rest"));
-          }, [], 0.9);
+          phase = "rest";
+          settle();
+          last = key();
         };
-        const isAway = () => !homeRef.current || window.scrollY > window.innerHeight * 0.4;
         const onScroll = () => {
-          if (phase === "deliver" && window.scrollY > 80) rest(0.9); // no waiting: the package is simply there
-          if (isAway() === away) return;
-          away = !away;
-          if (phase === "rest") gsap.to(pose, { x: corner(), duration: 0.7, ease: "power2.inOut", overwrite: "auto" });
+          if (phase === "deliver" && scrolledOn()) {
+            // The visitor is already leaving: put the package down and roll to the corner
+            const x = pose.x;
+            rest();
+            gsap.fromTo(pose, { x, yaw: Math.PI / 2 }, { x: corner(), yaw: -0.6, duration: 0.9, ease: "power2.out" });
+          }
+          if (!moving && phase !== "intro") draw();
         };
         const key = () => `${width()} ${canvas.clientHeight}`;
         let last = "";
         const onResize = () => {
+          if (phase !== "intro") place();
           if (key() === last) return; // only the length of the page changed
           const first = !last;
           last = key();
           if (first) return;
           robot.resize();
           if (phase === "intro") pose.x = (width() / 2) * robot.unit;
-          else rest(0);
+          else rest();
           draw();
         };
         const onMove = (e: PointerEvent) => (pointer = { x: e.clientX, y: e.clientY });
         pageRef.current = () => {
-          if (phase === "intro") return;
-          away = isAway();
-          rest(moving ? 0.9 : 0);
-          if (!moving) draw();
+          delivered = false; // each visit to the home page gets its delivery
+          if (phase !== "intro") settle();
         };
 
-        away = isAway();
-        if (opened || !moving) enter();
+        if (opened || !moving || window.location.hash) enter();
         else {
           phase = "intro";
           stage.v = 0;
@@ -146,8 +183,8 @@ export default function Robot() {
 
         const ro = new ResizeObserver(onResize); // also catches the scrollbar, which window "resize" does not
         ro.observe(document.documentElement);
+        window.addEventListener("scroll", onScroll, { passive: true });
         if (moving) {
-          window.addEventListener("scroll", onScroll, { passive: true });
           window.addEventListener("pointermove", onMove, { passive: true });
           window.addEventListener("pointerdown", onMove, { passive: true });
           gsap.ticker.add(tick);
@@ -165,6 +202,7 @@ export default function Robot() {
       })
       .catch(() => {
         clearTimeout(limit);
+        canvas.classList.remove("robot-intro");
         show(); // no WebGL or no model: the site works without the robot
       });
 
@@ -186,7 +224,9 @@ export default function Robot() {
           <b>{count}</b>
         </div>
       )}
-      <canvas ref={canvasRef} className={home && !open ? "robot robot-intro" : "robot"} aria-hidden="true" />
+      <div className="robot-layer" aria-hidden="true">
+        <canvas ref={canvasRef} className="robot robot-intro" />
+      </div>
     </>
   );
 }

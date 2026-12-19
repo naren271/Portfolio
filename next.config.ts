@@ -6,6 +6,7 @@ import type { NextConfig } from "next";
 const basePath = process.env.BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
+  devIndicators: false, // hides the Next.js badge while working locally
   output: "export", // build to the /out folder as static files
   basePath,
   env: { NEXT_PUBLIC_BASE_PATH: basePath }, // for files in /public, which Next.js does not prefix by itself

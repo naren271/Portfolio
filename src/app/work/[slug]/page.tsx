@@ -37,7 +37,7 @@ export default function ProjectPage({ params }: PageProps<"/work/[slug]">) {
   return (
     <main className="project-page">
       <div className="container">
-        <Link href="/work" className="back">
+        <Link href="/work" className="btn btn-ghost back">
           ← All work
         </Link>
         <Suspense
@@ -66,6 +66,7 @@ async function Project({
   return (
     <>
       <header className="pp-head">
+        <p className="pp-category">{w.category}</p>
         <h1>{w.title}</h1>
         <p className="pp-sub">{w.subtitle}</p>
       </header>
@@ -80,10 +81,6 @@ async function Project({
         </div>
         <aside className="pp-facts">
           <dl>
-            <div>
-              <dt>Category</dt>
-              <dd>{w.category}</dd>
-            </div>
             <div>
               <dt>Published</dt>
               <dd>{fmtDate(w.published)}</dd>

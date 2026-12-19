@@ -36,30 +36,33 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element).closest?.('a[href^="#"]');
-      if (!a) return;
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const href = a.getAttribute("href") ?? "";
       if (href.length < 2) return;
-      const el = document.querySelector<HTMLElement>(href);
+      const el = document.getElementById(href.slice(1));
       if (!el) return;
       e.preventDefault();
+      if (window.location.hash !== href) window.history.pushState(null, "", href);
       const wasOpen = document.documentElement.classList.contains("menu-open");
       window.dispatchEvent(new Event("menu:close"));
       setTimeout(() => {
-        if (lenis) lenis.scrollTo(el, { duration: 1.6 });
+        el.setAttribute("tabindex", "-1");
+        el.focus({ preventScroll: true });
+        if (lenis) lenis.scrollTo(el, { duration: 1.2 });
         else el.scrollIntoView({ behavior: motionOK() ? "smooth" : "auto" });
-      }, wasOpen ? 450 : 0);
+      }, wasOpen && motionOK() ? 360 : 0);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
   }, [lenis]);
 
-  // After moving to another page: start at the top, or at the #section the link pointed to
+  // Next restores the native scroll position when navigating back from a project.
   useEffect(() => {
     lenis?.start();
     const id = setTimeout(() => {
-      const el = window.location.hash ? document.querySelector<HTMLElement>(window.location.hash) : null;
-      if (lenis) lenis.scrollTo(el ?? 0, { immediate: true, force: true });
-      else if (el) el.scrollIntoView();
+      const el = document.getElementById(window.location.hash.slice(1));
+      if (el) el.scrollIntoView();
+      lenis?.resize();
       ScrollTrigger.refresh();
     }, 60);
     return () => clearTimeout(id);

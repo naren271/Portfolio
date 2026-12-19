@@ -1,16 +1,18 @@
 import Hero from "@/components/Hero";
-import ScrollExpand from "@/components/ScrollExpand";
 import Projects from "@/components/Projects";
-import Experience from "@/components/Experience";
+import About from "@/components/About";
+import Services from "@/components/Services";
+import Tools from "@/components/Tools";
 import Contact from "@/components/Contact";
 
 export default function Home() {
   return (
     <main>
       <Hero />
+      <Tools />
+      <About />
+      <Services />
       <Projects />
-      <ScrollExpand />
-      <Experience />
       <Contact />
     </main>
   );

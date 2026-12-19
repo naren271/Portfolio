@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { gsap, motionOK } from "@/lib/motion";
 import { useLenis } from "./SmoothScroll";
 import Magnetic from "./Magnetic";
+import Logo from "./Logo";
 import { site } from "@/data/site";
 
 // "#x" links stay plain <a> (SmoothScroll handles them); links to other pages use Next's <Link>
@@ -15,9 +16,10 @@ function NavLink(props: React.ComponentProps<"a"> & { href: string }) {
 
 // "/#x" links become plain "#x" on the home page so they scroll smoothly instead of reloading
 const items = [
+  { label: "Tools", href: "/#tools" },
+  { label: "About", href: "/#about" },
+  { label: "Services", href: "/#services" },
   { label: "Projects", href: "/#projects" },
-  { label: "All work", href: "/work" },
-  { label: "Expertise", href: "/#expertise" },
   { label: "Contact", href: "/#contact" },
 ];
 
@@ -40,6 +42,12 @@ export default function StaggeredMenu() {
     const layers = layersRef.current;
     const panel = panelRef.current!;
     tlRef.current?.kill();
+    if (!motionOK()) {
+      gsap.set([...layers, panel], { xPercent: toOpen ? 0 : -100, visibility: toOpen ? "visible" : "hidden" });
+      gsap.set(labelsRef.current, { yPercent: 0, rotate: 0 });
+      gsap.set(socialsRef.current, { y: 0, opacity: 1 });
+      return;
+    }
     const tl = gsap.timeline();
     if (toOpen) {
       tl.set([...layers, panel], { visibility: "visible" })
@@ -81,7 +89,11 @@ export default function StaggeredMenu() {
     const close = () => {
       if (document.documentElement.classList.contains("menu-open")) setMenu(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !document.documentElement.classList.contains("menu-open")) return;
+      close();
+      document.querySelector<HTMLButtonElement>(".sm-toggle")?.focus();
+    };
     window.addEventListener("menu:close", close);
     window.addEventListener("keydown", onKey);
     return () => {
@@ -90,17 +102,19 @@ export default function StaggeredMenu() {
     };
   }, [setMenu]);
 
+  useEffect(() => {
+    if (!open) return;
+    const contents = document.querySelectorAll<HTMLElement>("main, footer");
+    contents.forEach((element) => { element.inert = true; });
+    return () => contents.forEach((element) => { element.inert = false; });
+  }, [open]);
+
   return (
     <>
       <header className="sm-header">
-        <NavLink href={isHome ? "#top" : "/"} className="logo" aria-label="Home">
-          {site.fullName}.
+        <NavLink href={isHome ? "#top" : "/"} className="logo" aria-label="Naren R, home" onClick={() => open && setMenu(false)}>
+          <Logo />
         </NavLink>
-        <nav className="sm-nav" aria-label="Main">
-          {items.map((it) => (
-            <NavLink key={it.href} href={isHome && it.href.startsWith("/#") ? it.href.slice(1) : it.href}>{it.label}</NavLink>
-          ))}
-        </nav>
         <Magnetic>
           <button
             className="sm-toggle"
@@ -122,7 +136,7 @@ export default function StaggeredMenu() {
 
       <div className="sm-layer l1" aria-hidden="true" ref={(el) => { if (el) layersRef.current[0] = el; }} />
       <div className="sm-layer l2" aria-hidden="true" ref={(el) => { if (el) layersRef.current[1] = el; }} />
-      <aside id="sm-panel" className="sm-panel" ref={panelRef} aria-hidden={!open} inert={!open}>
+      <aside id="sm-panel" className="sm-panel" ref={panelRef} data-lenis-prevent aria-hidden={!open} inert={!open}>
         <ul className="sm-list">
           {items.map((it, i) => {
             const href = isHome && it.href.startsWith("/#") ? it.href.slice(1) : it.href;

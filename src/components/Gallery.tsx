@@ -50,9 +50,11 @@ function Clip({ m }: { m: Extract<Media, { type: "video" }> }) {
 
 export default function Gallery({ media, title }: { media: Media[]; title: string }) {
   const root = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const lenis = useLenis();
   const images = media.flatMap((m, i) => (m.type === "image" ? [i] : []));
   const [open, setOpen] = useState<number | null>(null); // index into `images`
+  const isOpen = open !== null;
 
   useGSAP(
     () => {
@@ -78,21 +80,19 @@ export default function Gallery({ media, title }: { media: Media[]; title: strin
   );
 
   useEffect(() => {
-    if (open === null) return;
+    if (!isOpen) return;
+    const panel = dialog.current!;
+    const trigger = document.activeElement;
+    panel.showModal();
     lenis?.stop();
     document.documentElement.classList.add("lb-open");
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
-    };
-    window.addEventListener("keydown", onKey);
     return () => {
+      panel.close();
       lenis?.start();
       document.documentElement.classList.remove("lb-open");
-      window.removeEventListener("keydown", onKey);
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
-  }, [open, close, step, lenis]);
+  }, [isOpen, lenis]);
 
   const current = open === null ? null : media[images[open]];
 
@@ -123,7 +123,17 @@ export default function Gallery({ media, title }: { media: Media[]; title: strin
       })}
 
       {current && current.type === "image" && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label={current.title || title} onClick={close}>
+        <dialog
+          ref={dialog}
+          className="lightbox"
+          aria-label={current.title || title}
+          onClick={close}
+          onCancel={(event) => { event.preventDefault(); close(); }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight") step(1);
+            if (event.key === "ArrowLeft") step(-1);
+          }}
+        >
           <div className="lb-img" onClick={(e) => e.stopPropagation()}>
             <Image key={current.src} src={current.src} alt={current.title || title} fill sizes="100vw" />
           </div>
@@ -135,10 +145,10 @@ export default function Gallery({ media, title }: { media: Media[]; title: strin
             </span>
             <button onClick={() => step(1)} aria-label="Next image">→</button>
           </div>}
-          <button className="lb-close" onClick={close} aria-label="Close">
+          <button className="lb-close" onClick={close} aria-label="Close" autoFocus>
             ✕
           </button>
-        </div>
+        </dialog>
       )}
     </div>
   );

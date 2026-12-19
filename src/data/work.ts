@@ -42,7 +42,7 @@ export const works: Work[] = [
       "The result is a short film and ten stills that share one design language, from the facade to the bedside lamp.",
     ],
     software: ["Blender", "D5 Render"],
-    cover: LOCAL + "aurelia/waterfront-hero.webp",
+    cover: LOCAL + "aurelia/aerial.webp",
     media: [
       {
         type: "youtube",

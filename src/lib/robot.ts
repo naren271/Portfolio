@@ -38,18 +38,18 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
     pmrem.dispose();
     light.dispose();
   }
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.42;
   const camera = new THREE.PerspectiveCamera(16, 1, 1, 200);
 
-  const sun = new THREE.DirectionalLight("#fff3e4", 4.4);
+  const sun = new THREE.DirectionalLight("#ffe0bd", 4.6);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.radius = 5;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.radius = 9;
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 6, bottom: -4, near: 1, far: 24 });
   sun.shadow.normalBias = 0.03;
-  const rim = new THREE.DirectionalLight("#9fc4ff", 3);
+  const rim = new THREE.DirectionalLight("#ffc98f", 5);
   rim.position.set(5, 4, -6);
-  scene.add(sun, sun.target, rim, new THREE.HemisphereLight("#dfe8ff", "#20140f", 1.6));
+  scene.add(sun, sun.target, rim, new THREE.HemisphereLight("#fff6ea", "#14100d", 0.55));
 
   // Each step sweeps up the model: wireframe, then clay over it, then the real materials over the clay
   const below = () => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
@@ -100,7 +100,11 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
   }
   meshes.forEach(process);
   const skin = meshes[0].material as THREE.MeshStandardMaterial;
-  for (const t of [skin.map, skin.roughnessMap, skin.emissiveMap]) if (t) trash.push(t);
+  for (const t of [skin.map, skin.roughnessMap, skin.emissiveMap]) {
+    if (!t) continue;
+    t.anisotropy = 8; // keeps the scratches sharp at a low angle
+    trash.push(t);
+  }
 
   // The package: cardboard, tape and a red label
   const box = new THREE.Group();
@@ -110,16 +114,34 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
     box.add(mesh);
     process(mesh);
   };
-  boxPart(new RoundedBoxGeometry(BOX.w, BOX.h, BOX.d, 2, 0.04), "#b07c46", 0.85);
-  boxPart(new THREE.BoxGeometry(0.22, BOX.h + 0.012, BOX.d + 0.012), "#e0c79c", 0.4);
-  boxPart(new THREE.BoxGeometry(0.34, 0.26, 0.01), "#A31C1B", 0.6, BOX.d / 2 + 0.006, -0.12, 0.36);
+  boxPart(new RoundedBoxGeometry(BOX.w, BOX.h, BOX.d, 2, 0.04), "#9a7350", 0.95);
+  boxPart(new THREE.BoxGeometry(0.22, BOX.h + 0.012, BOX.d + 0.012), "#cbb793", 0.55);
+  boxPart(new THREE.BoxGeometry(0.34, 0.26, 0.01), "#84211c", 0.8, BOX.d / 2 + 0.006, -0.12, 0.36);
   scene.add(box);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.55 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.6 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
   trash.push(floor.geometry, floor.material);
+
+  // The soft dark patch where the tyre meets the floor
+  const spot = document.createElement("canvas");
+  spot.width = spot.height = 128;
+  const ink = spot.getContext("2d")!;
+  const fade = ink.createRadialGradient(64, 64, 0, 64, 64, 64);
+  fade.addColorStop(0, "rgba(0,0,0,0.85)");
+  fade.addColorStop(1, "rgba(0,0,0,0)");
+  ink.fillStyle = fade;
+  ink.fillRect(0, 0, 128, 128);
+  const contact = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.9, 2.3),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(spot), transparent: true, depthWrite: false, toneMapped: false }),
+  );
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.y = 0.01;
+  root.add(contact);
+  trash.push(contact.geometry, contact.material, contact.material.map!);
 
   // Everything the animations change. x is measured from the left edge of the window, in model units
   const pose = { x: 0, yaw: -0.75, lean: 0, nod: 0, look: 0, slide: 0, idle: 0 };
@@ -174,6 +196,10 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
       lastX = x;
       drop = at;
       boxState = "carried";
+    },
+    /** Takes the package away, for pages without a place to leave it. */
+    unload() {
+      boxState = "hidden";
     },
     /** Photographs the delivered package into a canvas on the page, so it scrolls with the page. */
     paintPackage(target: HTMLCanvasElement) {

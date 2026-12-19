@@ -37,3 +37,11 @@ export const socialIcons: Record<string, () => React.ReactElement> = {
   Twitter: XIcon,
   Instagram: InstagramIcon,
 };
+
+export function ArrowIcon() {
+  return (
+    <svg className="arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 12 12 4M5.5 4H12v6.5" />
+    </svg>
+  );
+}

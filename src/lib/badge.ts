@@ -28,7 +28,8 @@ export function createBadge(name: BadgeName, trash: { dispose(): void }[], rim?:
   outline.bezierCurveTo(-h, -h + r * 0.4, -h + r * 0.4, -h, -h + r, -h);
   const block = new THREE.ExtrudeGeometry(outline, { depth: 0.22, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 8, curveSegments: 20 });
   block.translate(0, 0, -0.11);
-  const face = new THREE.MeshPhysicalMaterial({ color: body, roughness: 0.5, envMapIntensity: 0.15, clearcoat: 0.25, clearcoatRoughness: 0.35 });
+  // Little reflection and some light of its own: the blue studio light would turn a dark green face navy
+  const face = new THREE.MeshPhysicalMaterial({ color: body, roughness: 0.5, envMapIntensity: 0.15, specularIntensity: 0.25, emissive: body, emissiveIntensity: 0.6 });
   const edge = new THREE.MeshPhysicalMaterial({ color: "#98a3c6", metalness: 0.85, roughness: 0.34 });
   if (rim) edge.emissive.set(rim).multiplyScalar(0.55);
   badge.add(new THREE.Mesh(block, [face, edge]));

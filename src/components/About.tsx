@@ -1,66 +1,57 @@
-"use client";
+import { site } from "@/data/site";
+import RoomLoop from "./RoomLoop";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap, motionOK } from "@/lib/motion";
-import { ArrowIcon } from "./Icons";
+type Entry = { role: string; place: string; when: string; note?: string };
 
-const ROOM = `${process.env.NEXT_PUBLIC_BASE_PATH}/work/film/living`;
-
-/** A window onto the Aurelia living room grows until it fills the screen, then the text appears. */
-export default function About() {
-  const root = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      if (!motionOK()) return; // a still picture with the text on it
-      const section = root.current!;
-      section.dataset.scrolling = "";
-      const video = section.querySelector("video")!;
-      const start = window.innerWidth < 900 ? "inset(32% 10% 32% 10% round 20px)" : "inset(26% 31% 26% 31% round 24px)";
-      gsap
-        .timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: true,
-            onUpdate: ({ progress }) => {
-              if (progress > 0.15 && video.paused && !video.ended) video.play().catch(() => {}); // blocked: the still stays
-            },
-            onToggle: ({ isActive }) => void (isActive || video.pause()),
-          },
-        })
-        .fromTo(".about-view", { clipPath: start }, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 0.5 })
-        .fromTo(video, { scale: 1.25 }, { scale: 1, duration: 0.5 }, 0)
-        .to(".about-title span:first-child", { xPercent: -130, opacity: 0, duration: 0.42 }, 0)
-        .to(".about-title span:last-child", { xPercent: 130, opacity: 0, duration: 0.42 }, 0)
-        .fromTo(".about-shade", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.45)
-        .fromTo(".about-text", { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.15 }, 0.52)
-        .to({}, { duration: 0.25 });
-    },
-    { scope: root },
-  );
-
+function Timeline({ title, entries }: { title: string; entries: Entry[] }) {
   return (
-    <section id="about" className="about" aria-labelledby="about-title" ref={root}>
-      <div className="about-stage">
-        <div className="about-view" aria-hidden="true">
-          <video src={`${ROOM}.mp4`} poster={`${ROOM}.webp`} muted playsInline preload="metadata" tabIndex={-1} />
-          <div className="about-shade" />
-        </div>
-        <h2 id="about-title" className="about-title"><span>About</span> <span>Me</span></h2>
+    <div className="timeline">
+      <h3>{title}</h3>
+      <ol>
+        {entries.map((e) => (
+          <li key={e.role}>
+            <p className="tl-role">{e.role}</p>
+            {(e.place || e.when) && (
+              <p className="tl-place">
+                {e.place}
+                {e.when && <span className="tl-when">{e.when}</span>}
+              </p>
+            )}
+            {e.note && <p className="tl-note">{e.note.split(/(30\+|45\+)/).map((part, i) => (i % 2 ? <strong key={part}>{part}</strong> : part))}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** The scene comes to life: the label, the line, the living room opening up; then compact experience and education.
+ *  Scroll motion is added by ScrollStory; without it everything simply stands here. */
+export default function About() {
+  return (
+    <section id="about" className="sec about" aria-labelledby="about-title">
+      <div className="sec-inner">
+        <p className="about-label" id="about-title">About</p>
+      </div>
+      <div className="sec-inner about-grid">
         <div className="about-text">
-          <p className="label" aria-hidden="true">About Me</p>
-          <p className="about-lead">If a scene feels flat, I can&rsquo;t leave it alone.</p>
+          <h2 className="about-head">Every detail tells a story.</h2>
           <p className="about-copy">
-            I&rsquo;m Naren, a 3D artist. I look at the lighting, then the scale, then what would make the space feel lived in.
-            I build architecture, environments and products, and I led 3D asset work for XR training at Next XR India. Most of it
-            starts in Blender.
+            I model, texture, light and animate architecture, products and environments. I shape each shot from the first
+            block-out to the final frame, refining light, scale and materials until they hold up close.
           </p>
-          <a href="#contact" className="btn btn-ghost">Contact me <ArrowIcon /></a>
+          <p className="about-stat">
+            <b>6</b> years of hands-on 3D experience
+          </p>
         </div>
+        <figure className="about-frame">
+          <RoomLoop />
+        </figure>
+      </div>
+      <div className="sec-inner about-history">
+        <i className="about-line" aria-hidden="true" />
+        <Timeline title="Experience" entries={site.experience} />
+        <Timeline title="Education" entries={site.education} />
       </div>
     </section>
   );

@@ -7,59 +7,42 @@ export const site = {
   heroName: "Naren", // the name on the first screen
   fullName: "Naren R",
   title: "3D Artist",
-  intro: ["Environments you can step into.", "Objects you can almost touch."],
+  tagline: "Imagined in 3D. Made to feel real.",
 
-  projectsLead: "Architecture, environments, products and concept art.",
+  projectsLead: "Architecture, products, environments and films, made to feel real.",
 
   email: "naren271r@gmail.com",
-  // Delivery goes to the address registered with this access key.
-  formKey: "80eb354e-ccc2-4592-bb6e-ab09765ac816",
-  location: "Dubai, UAE",
-  availability: "Open to opportunities",
+  location: "Based in India",
   artstation: ARTSTATION,
+  linkedin: "https://www.linkedin.com/in/naren-r-492597352",
 
-  socials: [{ label: "ArtStation", href: ARTSTATION }],
-
-  services: [
-    {
-      title: "Architectural Visualization",
-      tools: "Blender, D5 Render",
-      summary: "I model, light and film exteriors and interiors, from full towers to single rooms.",
-    },
-    {
-      title: "3D Assets for XR Training",
-      tools: "Blender, Substance 3D Painter, Unity",
-      summary: "I build virtual labs, environments and equipment models optimized for real-time use in Unity and VR.",
-    },
-    {
-      title: "VR Optimization and Asset Review",
-      tools: "Blender, Substance 3D Painter, Unity",
-      summary: "I bring down polygon counts and texture load so scenes run smoothly in VR, and check models and textures before delivery.",
-    },
-    {
-      title: "Environment Art",
-      tools: "Blender, Substance 3D Painter, Unreal Engine",
-      summary: "I build modular environments and props, then lay them out, light them and film them in engine.",
-    },
-    {
-      title: "Product and Hard-Surface Modelling",
-      tools: "Blender",
-      summary: "I model products and machines from reference: earphones, packaging, gearbox cutaways, industrial equipment.",
-    },
-    {
-      title: "UV Mapping and PBR Texturing",
-      tools: "Blender, Substance 3D Painter",
-      summary: "I unwrap, bake and texture assets so they hold up in a close-up and still load fast.",
-    },
-    {
-      title: "3D Animation and Product Films",
-      tools: "Blender",
-      summary: "I animate products and machines for short ad films and 360° showcases.",
-    },
-    {
-      title: "Video Editing and Post-Production",
-      tools: "Premiere Pro, After Effects, Photoshop",
-      summary: "I cut my own 3D films and finish them with colour grading and compositing.",
-    },
+  socials: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/naren-r-492597352" },
+    { label: "ArtStation", href: ARTSTATION },
   ],
+
+  experience: [
+    {
+      role: "3D Artist",
+      place: "Next XR India",
+      when: "May 2025 – Nov 2026",
+      note: "Led 3D asset production on 30+ XR projects, contributing to the successful delivery of 45+ projects overall.",
+    },
+    { role: "Freelance 3D and Multimedia", place: "", when: "", note: "Completed 10+ paid freelance projects across 3D and multimedia." },
+  ],
+  education: [
+    { role: "MSc Game Technology", place: "ICAT Design and Media College, Bangalore", when: "2023 – 2025" },
+    { role: "B.Voc Multimedia Production Technology", place: "Gandhigram Rural Institute (Deemed University)", when: "2020 – 2023" },
+  ],
+
+  // What the client gets. Software belongs in Tools and on the project pages.
+  services: [
+    { title: "Architectural Visualization", summary: "Photorealistic interior and exterior renders that show how a space will look and feel before it’s built." },
+    { title: "XR Asset Production", summary: "3D equipment, props, and training environments built to look believable and run smoothly in immersive simulations." },
+    { title: "Product Visualization", summary: "Studio renders, packaging visuals, and close-ups that highlight a product’s materials, finish, and details." },
+    { title: "Environment Art & Level Layout", summary: "Game environments, modular kits, and props, with layouts that guide the eye and make spaces easy to read." },
+    { title: "3D Asset Modeling & Texturing", summary: "Detailed hard-surface models of machinery, products, and props, with clean UVs and realistic PBR textures." },
+    { title: "3D Animation & Films", summary: "Cinematic architectural walkthroughs and short product films, from camera movement and shot selection through editing and colour grading." },
+  ],
+
 };

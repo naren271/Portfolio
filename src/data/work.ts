@@ -1,6 +1,8 @@
 // Every project, in the order it appears on the site. Best work first.
 // Each one gets its own page at /work/<slug>. Edit text or reorder freely.
 
+import { xrDrafts } from "./xr-drafts";
+
 export type Media =
   | { type: "image"; src: string; w: number; h: number; title: string }
   | { type: "youtube"; id: string; w: number; h: number; poster: string; title: string }
@@ -10,8 +12,10 @@ export type Work = {
   slug: string;
   title: string;
   category: string;
+  also?: string[]; // more Portfolio categories this project appears under, e.g. a film under Animation
+  listed?: false; // false: keeps its page, but stays out of the Portfolio lists
   subtitle: string;
-  published: string; // YYYY-MM-DD
+  published: string; // YYYY-MM-DD, or "" to leave the date out
   description: string[];
   software: string[];
   cover: string; // the image people click to open the project
@@ -34,6 +38,7 @@ export const works: Work[] = [
     slug: "aurelia-waterfront-residences",
     title: "Aurelia Waterfront Residences",
     category: "Architectural Visualization",
+    also: ["Animation"],
     subtitle: "Architectural film: towers, amenities and residence",
     published: "2026-12-19",
     description: [
@@ -42,7 +47,8 @@ export const works: Work[] = [
       "The result is a short film and ten stills that share one design language, from the facade to the bedside lamp.",
     ],
     software: ["Blender", "D5 Render"],
-    cover: LOCAL + "aurelia/aerial.webp",
+    cover: LOCAL + "aurelia/waterfront-hero.webp", // the towers from the water; the aerial stays inside the project
+    artstation: AS + "8v1weG",
     media: [
       {
         type: "youtube",
@@ -67,7 +73,7 @@ export const works: Work[] = [
   {
     slug: "the-forgotten-district",
     title: "The Forgotten District",
-    category: "Environments",
+    category: "Environment Design",
     subtitle: "Dystopian environment, from Blender to Unreal Engine",
     published: "2025-04-22",
     description: [
@@ -101,7 +107,7 @@ export const works: Work[] = [
   {
     slug: "voidborn",
     title: "Voidborn",
-    category: "Environments",
+    category: "Environment Design",
     subtitle: "Surreal environment and cinematic lighting",
     published: "2026-10-20",
     description: [
@@ -139,39 +145,10 @@ export const works: Work[] = [
     ],
   },
   {
-    slug: "the-last-delivery",
-    title: "The Last Delivery",
-    category: "Environments",
-    subtitle: "Environment and robot design",
-    published: "2024-12-10",
-    description: [
-      "A small delivery robot rolls through the empty backstreets of a city at dusk. No one is left to sign for the parcel. Is this its last delivery?",
-      "I designed and modelled the single-wheel robot and built the alley around it: brick facades, roller shutters, AC units, bins, warm practical lamps and layered graffiti. Lighting contrasts the cold dusk sky with small pools of warm lamp light, to keep the robot's world quiet and lonely.",
-      "My role: robot design, environment modelling, texturing, lighting, composition and post-production.",
-    ],
-    software: ["Blender", "Photoshop"],
-    cover: LOCAL + "last-delivery/r1.webp",
-    coverPosition: "center 85%",
-    artstation: AS + "JrbRNa",
-    media: [
-      img(LOCAL + "last-delivery/b1.webp", 1920, 1080, "The robot"),
-      img(LOCAL + "last-delivery/r1.webp", 1080, 1080, "The alley"),
-      img(LOCAL + "last-delivery/b2.webp", 1080, 1080, "Robot close-up"),
-      img(LOCAL + "last-delivery/r2.webp", 1080, 1080, "Street view"),
-      img(LOCAL + "last-delivery/r3.webp", 1080, 1080, "Street view"),
-      img(LOCAL + "last-delivery/r4.webp", 1080, 1080, "Street view"),
-      img(LOCAL + "last-delivery/r5.webp", 1080, 1080, "Street view"),
-      img(LOCAL + "last-delivery/r6.webp", 1080, 1080, "Street view"),
-      img(A + "082/739/352/large/naren-3.jpg", 1080, 1080, "Process"),
-      img(A + "082/739/412/large/naren-photo-collage-png.jpg", 1920, 1080, "Main inspiration"),
-      img(A + "082/739/372/large/naren-screenshot-2024-12-10-105501.jpg", 1919, 1079, "Blender viewport"),
-      img(A + "082/739/378/large/naren-screenshot-2024-12-10-113101.jpg", 1919, 1079, "Blender wireframe view"),
-    ],
-  },
-  {
     slug: "boult-airpods",
     title: "Boult AirPods: Product Film",
     category: "Product Visualization",
+    also: ["Animation"],
     subtitle: "Product film and stills",
     published: "2024-12-08",
     description: [
@@ -218,6 +195,36 @@ export const works: Work[] = [
       img(B + "081/434/545/large/naren-7.jpg", 1080, 1920),
       img(B + "082/309/661/large/naren-screenshot-2024-11-26-222917.jpg", 1919, 1056, "Viewport"),
       img(B + "082/309/527/large/naren-screenshot-2024-11-26-222428.jpg", 1919, 1056, "Viewport"),
+    ],
+  },
+  {
+    slug: "the-last-delivery",
+    title: "The Last Delivery",
+    category: "Environment Design",
+    subtitle: "Environment and robot design",
+    published: "2024-12-10",
+    description: [
+      "A small delivery robot rolls through the empty backstreets of a city at dusk. No one is left to sign for the parcel. Is this its last delivery?",
+      "I designed and modelled the single-wheel robot and built the alley around it: brick facades, roller shutters, AC units, bins, warm practical lamps and layered graffiti. Lighting contrasts the cold dusk sky with small pools of warm lamp light, to keep the robot's world quiet and lonely.",
+      "My role: robot design, environment modelling, texturing, lighting, composition and post-production.",
+    ],
+    software: ["Blender", "Photoshop"],
+    cover: LOCAL + "last-delivery/r1.webp",
+    coverPosition: "center 85%",
+    artstation: AS + "JrbRNa",
+    media: [
+      img(LOCAL + "last-delivery/b1.webp", 1920, 1080, "The robot"),
+      img(LOCAL + "last-delivery/r1.webp", 1080, 1080, "The alley"),
+      img(LOCAL + "last-delivery/b2.webp", 1080, 1080, "Robot close-up"),
+      img(LOCAL + "last-delivery/r2.webp", 1080, 1080, "Street view"),
+      img(LOCAL + "last-delivery/r3.webp", 1080, 1080, "Street view"),
+      img(LOCAL + "last-delivery/r4.webp", 1080, 1080, "Street view"),
+      img(LOCAL + "last-delivery/r5.webp", 1080, 1080, "Street view"),
+      img(LOCAL + "last-delivery/r6.webp", 1080, 1080, "Street view"),
+      img(A + "082/739/352/large/naren-3.jpg", 1080, 1080, "Process"),
+      img(A + "082/739/412/large/naren-photo-collage-png.jpg", 1920, 1080, "Main inspiration"),
+      img(A + "082/739/372/large/naren-screenshot-2024-12-10-105501.jpg", 1919, 1079, "Blender viewport"),
+      img(A + "082/739/378/large/naren-screenshot-2024-12-10-113101.jpg", 1919, 1079, "Blender wireframe view"),
     ],
   },
   {
@@ -283,7 +290,14 @@ export const works: Work[] = [
       img(B + "081/439/231/large/naren-2.jpg", 2480, 2480, "City outline"),
     ],
   },
+  ...xrDrafts, // local preview only
 ];
 
-export const categories = [...new Set(works.map((w) => w.category))];
+/** The Portfolio, best first: every public ArtStation project. AURELIA, The Forgotten District and Voidborn lead. */
+export const listed = works.filter((w) => w.listed !== false);
+export const inCategory = (w: Work, c: string) => w.category === c || Boolean(w.also?.includes(c));
+// Graphic Design is ready for public samples: a category shows only once it has a project
+export const categories = ["Architectural Visualization", "XR", "Product Visualization", "Environment Design", "Concept Art", "Animation", "Graphic Design"].filter((c) =>
+  listed.some((w) => inCategory(w, c)),
+);
 export const getWork = (slug: string) => works.find((w) => w.slug === slug);

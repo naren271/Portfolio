@@ -1,99 +1,40 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { gsap, motionOK } from "@/lib/motion";
 import { ArrowIcon } from "./Icons";
 import { site } from "@/data/site";
+import HeroTiles from "./HeroTiles";
 
-/** First screen: the letters of the name swell near the pointer, with red smoke behind them. */
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH;
+
+// Software tiles floating around the set, at three depths. x, y: centre in picture fractions; s: size.
+const floats = [
+  { name: "Unreal Engine", file: "unreal.svg", x: 0.45, y: 0.17, s: 0.16, depth: "mid", look: "on-light" },
+  { name: "Substance 3D Painter", file: "painter.svg", x: 0.86, y: 0.17, s: 0.14, depth: "far", look: "full" },
+  { name: "Blender", file: "blender-256.png", x: 0.325, y: 0.71, s: 0.16, depth: "near" },
+];
+
+/** First screen: Naren's avatar on the neon set (one still picture), software tiles floating at different depths,
+ *  and the Last Delivery robot at #package, which the CSS maps onto the picture's floor. */
 export default function Hero() {
-  const smokeRef = useRef<HTMLCanvasElement>(null);
-  const nameRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    if (!motionOK()) return;
-    const canvas = smokeRef.current!;
-    const letters = [...nameRef.current!.children] as HTMLElement[];
-    const weight = letters.map(() => 0);
-    let alive = true;
-    let ember: ReturnType<typeof import("@/lib/ember").createEmber> | undefined;
-    let pointer: { x: number; y: number } | null = null;
-    let moved = -10;
-    const eye = { x: 0, y: 0 };
-
-    const load = () =>
-      import("@/lib/ember")
-        .then(({ createEmber }) => {
-          if (!alive) return;
-          ember = createEmber(canvas);
-          ember.resize();
-        })
-        .catch(() => {}); // no WebGL: the soft glow behind the name stays
-    if (document.querySelector(".loader")) window.addEventListener("site:open", load, { once: true });
-    else load();
-
-    const tick = (time: number, delta: number) => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.bottom < 0) return;
-      const name = nameRef.current!.getBoundingClientRect();
-      const middle = name.top + name.height / 2;
-      // Left alone, the light wanders along the name by itself
-      const goal =
-        pointer && time - moved < 4
-          ? pointer
-          : { x: name.left + name.width * (0.5 + 0.42 * Math.sin(time * 0.45)), y: middle + name.height * 0.25 * Math.sin(time * 0.9) };
-      const ease = 1 - Math.exp((-delta / 1000) * 7);
-      if (!eye.x) Object.assign(eye, goal);
-      eye.x += (goal.x - eye.x) * ease;
-      eye.y += (goal.y - eye.y) * ease;
-      const centers = letters.map((letter) => {
-        const r = letter.getBoundingClientRect();
-        return r.left + r.width / 2;
-      });
-      letters.forEach((letter, i) => {
-        const near = Math.max(0, 1 - Math.hypot(centers[i] - eye.x, (middle - eye.y) * 0.5) / (name.width * 0.36));
-        weight[i] += (near - weight[i]) * ease;
-        letter.style.fontVariationSettings = `"wght" ${Math.round(100 + 900 * weight[i])}, "wdth" ${Math.round(25 + 126 * weight[i])}, "opsz" 144`;
-      });
-      ember?.draw(time, delta / 1000, (eye.x - rect.left) / rect.width, 1 - (eye.y - rect.top) / rect.height);
-    };
-    const onMove = (event: PointerEvent) => {
-      pointer = { x: event.clientX, y: event.clientY };
-      moved = gsap.ticker.time;
-    };
-    const sizes = new ResizeObserver(() => ember?.resize());
-    sizes.observe(canvas);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    gsap.ticker.add(tick);
-    return () => {
-      alive = false;
-      window.removeEventListener("site:open", load);
-      window.removeEventListener("pointermove", onMove);
-      gsap.ticker.remove(tick);
-      sizes.disconnect();
-      ember?.dispose();
-    };
-  }, []);
-
   return (
     <section id="hero" aria-labelledby="hero-title">
-      <canvas ref={smokeRef} className="hero-smoke" aria-hidden="true" />
-      <p className="label">{site.availability}</p>
-      <h1 id="hero-title">
-        <span className="sr-only">{site.heroName}, {site.title}</span>
-        <span className="letters" ref={nameRef} aria-hidden="true">
-          {[...site.heroName].map((letter, i) => <span key={i}>{letter}</span>)}
-        </span>
-        <span className="hero-role" aria-hidden="true">{site.title}</span>
-      </h1>
-      <div className="hero-foot">
-        <p>{site.intro.map((line) => <span key={line}>{line} </span>)}</p>
-        <div className="hero-buttons">
-          <a href="#projects" className="btn btn-red">View my work <ArrowIcon /></a>
-          <a href="#contact" className="btn btn-ghost">Contact me</a>
-        </div>
+      <div className="hero-copy">
+        <h1 id="hero-title">
+          <span className="sr-only">{site.heroName}, </span>
+          {site.title.split(" ").map((word, i) => (
+            <span key={word} className={`hero-title ht-${i}`} data-text={word}>{word} </span>
+          ))}
+        </h1>
+        <p className="hero-tagline">{site.tagline}</p>
+        <a href="#portfolio" className="btn btn-red">View my work <ArrowIcon /></a>
       </div>
       <div id="robot-stage" className="robot-stage" aria-hidden="true">
+        <img className="hero-art" src={`${BASE}/hero/hero.webp`} alt="" fetchPriority="high" />
+        <i className="hero-shade" />
+        {floats.map((f, i) => (
+          <span key={f.name} className={`float float-${f.depth}`} style={{ "--x": f.x, "--y": f.y, "--s": f.s, "--i": i } as React.CSSProperties}>
+            <img src={`${BASE}/marks/${f.file}`} alt="" className={f.look} />
+          </span>
+        ))}
+        <HeroTiles />
         <canvas id="package" />
       </div>
     </section>

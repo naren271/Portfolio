@@ -37,8 +37,8 @@ export default function ProjectPage({ params }: PageProps<"/work/[slug]">) {
   return (
     <main className="project-page">
       <div className="container">
-        <Link href="/work" className="btn btn-ghost back">
-          ← All work
+        <Link href="/#portfolio" className="btn btn-ghost back">
+          ← Portfolio
         </Link>
         <Suspense
           fallback={<div className="pp-loading" aria-label="Loading project" />}
@@ -81,10 +81,12 @@ async function Project({
         </div>
         <aside className="pp-facts">
           <dl>
-            <div>
-              <dt>Published</dt>
-              <dd>{fmtDate(w.published)}</dd>
-            </div>
+            {w.published && (
+              <div>
+                <dt>Published</dt>
+                <dd>{fmtDate(w.published)}</dd>
+              </div>
+            )}
             {w.software.length > 0 && (
               <div>
                 <dt>Software</dt>
@@ -112,11 +114,11 @@ async function Project({
       <Gallery media={w.media.slice(1)} title={w.title} />
 
       <nav className="pp-next" aria-label="More projects">
-        <Link href={`/work/${prev.slug}`} className="pp-nav prev">
+        <Link prefetch={false} href={`/work/${prev.slug}`} className="pp-nav prev">
           <small>← Previous</small>
           <span>{prev.title}</span>
         </Link>
-        <Link href={`/work/${next.slug}`} className="pp-nav next">
+        <Link prefetch={false} href={`/work/${next.slug}`} className="pp-nav next">
           <div className="pp-nav-img">
             <Image
               src={next.cover}

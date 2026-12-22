@@ -6,14 +6,16 @@ import { gsap, motionOK } from "@/lib/motion";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH;
 
-/** The robot from The Last Delivery. It stands on the loading bar (wireframe, clay, materials), delivers a
- *  package beside "View my work", then waits in the corner of every page and looks at the pointer. */
+/** The robot from The Last Delivery. On each full load of the home page it builds itself above the loading bar (wireframe, clay,
+ *  materials) while the count runs 1 to 100, rolls out to the right, then rolls into the hero, drops the Unity badge once
+ *  and waits in the corner of every page, looking at the pointer. */
 export default function Robot() {
   const home = usePathname() === "/";
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pageRef = useRef<(isHome: boolean) => void>(() => {});
   const homeRef = useRef(home);
-  const [count, setCount] = useState(0);
+  const skipRef = useRef<() => void>(() => {});
+  const [count, setCount] = useState(1);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -27,11 +29,14 @@ export default function Robot() {
     let cleanup = () => {};
     let alive = true;
     const show = () => {
+      skipRef.current = () => {};
       setOpen(true);
-      window.dispatchEvent(new Event("site:open")); // starts the smoke
     };
-    // Slow connection or graphics card: open the page anyway, the robot drives in when it is ready
-    let opened = !homeRef.current;
+    // The loader plays only on a full load of the home page at the top, with motion allowed. Back to the home page
+    // (which may reload it, see SmoothScroll), an #anchor, another page or reduced motion: straight to the page.
+    const back = !!sessionStorage.getItem("home-back");
+    let opened = !homeRef.current || !moving || back || !!window.location.hash;
+    // Slow connection or no WebGL: open the page anyway; the robot drives in when it is ready
     const limit = setTimeout(() => {
       opened = true;
       show();
@@ -130,9 +135,12 @@ export default function Robot() {
         };
         const enter = () => {
           clearTimeout(limit);
+          gsap.killTweensOf(stage);
+          stage.v = 3;
           canvas.classList.remove("robot-intro");
-          last = key();
+          gsap.set(canvas, { opacity: 1 });
           show();
+          last = key();
           phase = "rest";
           settle();
           last = key();
@@ -165,22 +173,29 @@ export default function Robot() {
           if (phase !== "intro") settle();
         };
 
-        if (opened || !moving || window.location.hash) enter();
+        if (opened) enter();
         else {
+          clearTimeout(limit); // the robot is here: the loader now ends with its exit, not the safety timer
           phase = "intro";
           stage.v = 0;
+          robot.unload();
           robot.resize();
           pose.x = (width() / 2) * robot.unit;
           timeline = gsap
             .timeline({ onComplete: enter })
-            .to(stage, { v: 3, duration: 3.6, ease: "power1.inOut", onUpdate: () => setCount(Math.round((stage.v / 3) * 100)) })
+            .to(stage, { v: 3, duration: 3.6, ease: "power1.inOut", onUpdate: () => setCount(Math.max(1, Math.round((stage.v / 3) * 100))) })
             .fromTo(pose, { yaw: -1.1 }, { yaw: 0.5, duration: 3.6, ease: "sine.inOut" }, 0)
-            .to(pose, { yaw: Math.PI / 2, duration: 0.45, ease: "power2.inOut" }, "+=0.15") // leaves for its delivery
+            .to(pose, { yaw: Math.PI / 2, duration: 0.45, ease: "power2.inOut" }, "+=0.15") // turns right and leaves
             .to(pose, { lean: 0.14, duration: 0.4 }, "<0.15")
             .to(pose, { x: "+=9", duration: 0.7, ease: "power2.in" }, "<0.1")
-            .to([canvas, ".loader"], { opacity: 0, duration: 0.35 }, ">-0.35")
-            .set(canvas, { opacity: 1 });
+            .to(".loader-bg", { xPercent: -14, duration: 0.95, ease: "power3.in" }, "<-0.25") // the ground rushes past as it leaves
+            .to([canvas, ".loader", ".loader-bg"], { opacity: 0, duration: 0.35 }, ">-0.35");
+          skipRef.current = () => timeline?.progress(1);
         }
+        const skip = () => skipRef.current();
+        window.addEventListener("keydown", skip);
+        window.addEventListener("wheel", skip, { passive: true });
+        window.addEventListener("touchmove", skip, { passive: true });
 
         const ro = new ResizeObserver(onResize); // also catches the scrollbar, which window "resize" does not
         ro.observe(document.documentElement);
@@ -195,6 +210,9 @@ export default function Robot() {
           gsap.killTweensOf(pose);
           ro.disconnect();
           window.removeEventListener("scroll", onScroll);
+          window.removeEventListener("keydown", skip);
+          window.removeEventListener("wheel", skip);
+          window.removeEventListener("touchmove", skip);
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerdown", onMove);
           gsap.ticker.remove(tick);
@@ -218,12 +236,22 @@ export default function Robot() {
   return (
     <>
       {home && !open && (
-        <div className="loader" role="progressbar" aria-label="Loading" aria-valuenow={count} data-lenis-prevent>
-          <div className="loader-bar">
-            <i style={{ transform: `scaleX(${count / 100})` }} />
+        <>
+          <div className="loader-bg" aria-hidden="true">
+            <i className="lb-wall" />
+            <div className="lb-floor"><i /></div>
+            <i className="lb-trail" />
           </div>
-          <b>{count}</b>
-        </div>
+          <div className="loader" role="progressbar" aria-label="Loading" aria-valuemin={1} aria-valuemax={100} aria-valuenow={count} data-lenis-prevent>
+            <div className="loader-bar">
+              <i style={{ transform: `scaleX(${count / 100})` }} />
+            </div>
+            <b>{count}</b>
+          </div>
+          <button type="button" className="skip-intro" onClick={() => skipRef.current()}>
+            Skip intro
+          </button>
+        </>
       )}
       <div className="robot-layer" aria-hidden="true">
         <canvas ref={canvasRef} className="robot robot-intro" />

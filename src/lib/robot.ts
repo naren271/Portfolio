@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gsap } from "gsap";
+import { createBadge } from "./badge";
 
 // The robot from The Last Delivery. It faces +Z and its wheel turns around X; sizes are in model units.
 const HEIGHT = 4.78;
 const AXLE = 1.337; // wheel radius, and the height of the axle
 const NECK = 3.067;
-const BOX = { w: 1.2, h: 0.9, d: 1.1 };
+const BOX = { w: 1.67, h: 1.67 }; // the Unity badge it delivers: 62% of the wheel's diameter
 const HEAD_TOP = 4.02 - NECK;
 const STOP = BOX.w / 2 + AXLE + 0.2; // how far from the package it stands when it lets go
 // Must match .robot in globals.css: the canvas is 1.4 robots high, with the floor 0.1 above its bottom edge
@@ -41,15 +41,15 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
   scene.environmentIntensity = 0.42;
   const camera = new THREE.PerspectiveCamera(16, 1, 1, 200);
 
-  const sun = new THREE.DirectionalLight("#ffe0bd", 4.6);
+  const sun = new THREE.DirectionalLight("#d6e4ff", 4.6); // cool light, to sit in the navy and cobalt hero
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.radius = 9;
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 6, bottom: -4, near: 1, far: 24 });
   sun.shadow.normalBias = 0.03;
-  const rim = new THREE.DirectionalLight("#ffc98f", 5);
+  const rim = new THREE.DirectionalLight("#5d8dff", 5);
   rim.position.set(5, 4, -6);
-  scene.add(sun, sun.target, rim, new THREE.HemisphereLight("#fff6ea", "#14100d", 0.55));
+  scene.add(sun, sun.target, rim, new THREE.HemisphereLight("#e3ebff", "#070b1a", 0.55));
 
   // Each step sweeps up the model: wireframe, then clay over it, then the real materials over the clay
   const below = () => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
@@ -100,23 +100,34 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
   }
   meshes.forEach(process);
   const skin = meshes[0].material as THREE.MeshStandardMaterial;
+  // Its orange eyes, lamps and painted stripes turn cobalt and ice blue. Only strongly coloured red-to-orange texels change,
+  // so the grey weathering, the green status light, the model and the animation stay as they were.
+  const toBlue = `vec3 toBlue(vec3 c, vec3 blue) {
+    float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
+    float w = smoothstep(0.35, 0.6, (hi - lo) / max(hi, 1e-4)) * step(c.g, c.r) * step(c.b, c.g + 0.02);
+    return mix(c, blue * hi, w);
+  }`;
+  for (const m of new Set(meshes.map((mesh) => mesh.material as THREE.MeshStandardMaterial))) {
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader
+        .replace("void main() {", `${toBlue}\nvoid main() {`)
+        .replace("#include <map_fragment>", "#include <map_fragment>\n diffuseColor.rgb = toBlue(diffuseColor.rgb, vec3(0.08, 0.26, 1.0));")
+        .replace(
+          "#include <emissivemap_fragment>",
+          "#include <emissivemap_fragment>\n totalEmissiveRadiance = toBlue(totalEmissiveRadiance, vec3(0.45, 0.75, 1.0) * 1.15);",
+        );
+    };
+  }
   for (const t of [skin.map, skin.roughnessMap, skin.emissiveMap]) {
     if (!t) continue;
     t.anisotropy = 8; // keeps the scratches sharp at a low angle
     trash.push(t);
   }
 
-  // The package: cardboard, tape and a red label
-  const box = new THREE.Group();
-  const boxPart = (geo: THREE.BufferGeometry, color: string, roughness: number, z = 0, y = 0, x = 0) => {
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness }));
-    mesh.position.set(x, y, z);
-    box.add(mesh);
-    process(mesh);
-  };
-  boxPart(new RoundedBoxGeometry(BOX.w, BOX.h, BOX.d, 2, 0.04), "#9a7350", 0.95);
-  boxPart(new THREE.BoxGeometry(0.22, BOX.h + 0.012, BOX.d + 0.012), "#cbb793", 0.55);
-  boxPart(new THREE.BoxGeometry(0.34, 0.26, 0.01), "#84211c", 0.8, BOX.d / 2 + 0.006, -0.12, 0.36);
+  // The package: a Unity badge like the floating ones, its edge lit so it stands out from the dark bench
+  const box = createBadge("unity", trash, "#5d8dff");
+  box.scale.setScalar(BOX.w);
+  box.traverse((o) => void (o.castShadow = true));
   scene.add(box);
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.6 }));
@@ -151,6 +162,7 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
   let drop = 0;
   const turn = { x: 0, y: 0 };
   const offset = new THREE.Vector3();
+  const faceOut = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2); // carried on edge, logo towards the visitor
 
   const render = () => {
     // Camera, light and floor travel along, so the robot looks the same everywhere on the page
@@ -225,7 +237,6 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
     },
     /** Rolls to the package spot, tips it off and drives to `corner`. */
     deliver(corner: number, onLanded: () => void) {
-      const side = -Math.PI / 2;
       const fall = { t: 0 };
       const from = new THREE.Vector3();
       const tl = gsap.timeline();
@@ -252,7 +263,7 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
               THREE.MathUtils.lerp(from.y, BOX.h / 2, t * t),
               THREE.MathUtils.lerp(from.z, 0, t),
             );
-            box.rotation.set(0, THREE.MathUtils.lerp(side, 0.35, t), (1 - t) * 0.5);
+            box.rotation.set(0, THREE.MathUtils.lerp(0, 0.35, t), (1 - t) * 0.5);
           },
         })
         .to(box.position, { y: BOX.h / 2 + 0.28, duration: 0.13, ease: "power2.out", yoyo: true, repeat: 1 })
@@ -286,9 +297,9 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
       box.visible = boxState !== "hidden";
       if (boxState === "carried") {
         root.updateMatrixWorld(true);
-        offset.set(0, HEAD_TOP + BOX.h / 2, -0.05 + pose.slide * 1.1);
+        offset.set(0.45, HEAD_TOP + BOX.h / 2 - 0.04, -0.05 + pose.slide * 1.5);
         box.position.copy(head.localToWorld(offset));
-        box.quaternion.setFromRotationMatrix(head.matrixWorld);
+        box.quaternion.setFromRotationMatrix(head.matrixWorld).multiply(faceOut);
       }
       render();
     },

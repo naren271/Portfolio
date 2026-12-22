@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { gsap, motionOK } from "@/lib/motion";
 import { useLenis } from "./SmoothScroll";
 import Magnetic from "./Magnetic";
-import Logo from "./Logo";
 import { site } from "@/data/site";
 
 // "#x" links stay plain <a> (SmoothScroll handles them); links to other pages use Next's <Link>
@@ -16,10 +15,11 @@ function NavLink(props: React.ComponentProps<"a"> & { href: string }) {
 
 // "/#x" links become plain "#x" on the home page so they scroll smoothly instead of reloading
 const items = [
-  { label: "Tools", href: "/#tools" },
+  { label: "Home", href: "/#top" },
   { label: "About", href: "/#about" },
+  { label: "Portfolio", href: "/#portfolio" },
   { label: "Services", href: "/#services" },
-  { label: "Projects", href: "/#projects" },
+  { label: "Tools", href: "/#tools" },
   { label: "Contact", href: "/#contact" },
 ];
 
@@ -112,9 +112,6 @@ export default function StaggeredMenu() {
   return (
     <>
       <header className="sm-header">
-        <NavLink href={isHome ? "#top" : "/"} className="logo" aria-label="Naren R, home" onClick={() => open && setMenu(false)}>
-          <Logo />
-        </NavLink>
         <Magnetic>
           <button
             className="sm-toggle"

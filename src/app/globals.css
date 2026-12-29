@@ -364,14 +364,16 @@ main, footer { transition: opacity 0.8s, visibility 0.8s, filter 0.4s; }
 .xr > h3 { font: 900 clamp(28px, 4vw, 60px)/1 var(--body); letter-spacing: -0.02em; text-align: center; text-wrap: balance; color: var(--peach); }
 .xr > .lead { margin: 18px auto clamp(28px, 3vw, 44px); max-width: 46ch; text-align: center; }
 .xr video { display: block; width: 100%; height: auto; object-fit: cover; background: var(--hero); border: 1px solid var(--line); }
-.xr-reel { aspect-ratio: 16 / 9; border-radius: 24px; }
+.xr-reel { position: relative; width: min(100%, 1060px, 62svh * 16 / 9); margin-inline: auto; aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; } /* the whole player fits on the screen */
+.xr-reel video { height: 100%; border-radius: inherit; }
 .xr-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 3vw, 44px) var(--gap); margin-top: clamp(28px, 3.4vw, 52px); --gap: clamp(20px, 2.2vw, 34px); }
 .xr-grid li { flex: 0 0 calc((100% - 2 * var(--gap)) / 3); min-width: 0; }
 .xr-grid video { aspect-ratio: 3 / 4; border-radius: 14px; }
 .xr .xr-grid .p-cat { margin: 16px 0 0; font-size: 15px; font-weight: 600; color: var(--glow); }
 .xr-grid h4 { margin-top: 4px; font: 500 21px/1.25 var(--body); color: var(--cloud); }
 @media (max-width: 767px) {
-  .xr-reel { border-radius: 14px; }
+  .xr-reel { width: 100%; border-radius: 14px; }
+  .xr-reel .yt-play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
   .xr-grid { --gap: 14px; }
   .xr-grid li { flex-basis: calc((100% - var(--gap)) / 2); }
   .xr-grid h4 { font-size: 17px; }

@@ -19,10 +19,14 @@ export const metadata: Metadata = {
   openGraph: { images: [works[0].cover] },
 };
 
+// Every visit opens on the hero with the intro, also from a link that ends in #portfolio. Links inside the site and Back keep their section.
+const openAtTop = `try{var n=performance.getEntriesByType("navigation")[0];if(location.hash&&(!n||n.type!=="back_forward")&&!sessionStorage.getItem("home-back"))history.replaceState(null,"",location.pathname+location.search)}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${montserrat.variable} ${nameFace.variable}`}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: openAtTop }} />
         <SmoothScroll>
           <div id="top" aria-hidden="true" />
           <StaggeredMenu />

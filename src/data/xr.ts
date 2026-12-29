@@ -1,10 +1,11 @@
 // ✏️ THE XR PART OF THE PORTFOLIO. One line per project, in the order shown.
-// Files in /public/work/xr: the reel is xr-reel.mp4 with xr-reel.jpg; each project is project-<file>.mp4 with project-<file>.jpg.
+// Files in /public/work/xr: the reel is xr-reel.mp4 with its cover; each project is project-<file>.mp4 with project-<file>.jpg.
 
 export const xr = {
   title: "XR Production Experience",
   lead: "Selected examples of my professional 3D work across VR, AR, MR and WebGL applications.",
   reel: "xr-reel",
+  cover: "xr-reel-cover.jpg", // the picture shown before the reel plays
   projects: [
     { file: "surgery", kind: "VR", title: "Kidney surgery" },
     { file: "fire-safety", kind: "MR", title: "Fire safety" },

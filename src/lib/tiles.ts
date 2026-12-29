@@ -27,7 +27,7 @@ function spotTexture() {
 /** The studio the tiles reflect: broad soft panels in the colours of the hero picture, so no hard chrome streaks. */
 function studio(renderer: THREE.WebGLRenderer) {
   const room = new THREE.Scene();
-  room.background = new THREE.Color("#060a1c");
+  room.background = new THREE.Color("#1c0a17");
   const plane = new THREE.PlaneGeometry(1, 1);
   const mats: THREE.Material[] = [];
   const panel = (color: string, power: number, w: number, h: number, at: [number, number, number]) => {
@@ -39,8 +39,8 @@ function studio(renderer: THREE.WebGLRenderer) {
     mesh.lookAt(0, 0, 0);
     room.add(mesh);
   };
-  panel("#dfe8ff", 2.6, 9, 3, [-3, 8, 2]); // key, above
-  panel("#2f66ff", 7, 5, 9, [8, 0, 1]); // the cobalt letters, right
+  panel("#fff0e8", 2.6, 9, 3, [-3, 8, 2]); // key, above
+  panel("#dc586d", 7, 5, 9, [8, 0, 1]); // the cobalt letters, right
   panel("#ff8a3c", 9, 5, 6, [-7, -3, 0]); // warmth on the lower left edge, as in the reference
   const pmrem = new THREE.PMREMGenerator(renderer);
   const map = pmrem.fromScene(room, 0.08).texture;
@@ -62,7 +62,7 @@ export function createTiles(canvas: HTMLCanvasElement, specs: TileSpec[]) {
   scene.environment = studio(renderer);
   const key = new THREE.DirectionalLight("#ffffff", 1.5);
   key.position.set(-300, 500, 700);
-  const rim = new THREE.DirectionalLight("#4f7dff", 2.4);
+  const rim = new THREE.DirectionalLight("#ff7f86", 2.4);
   rim.position.set(600, -100, -250); // from behind: colours the sides, not the faces
   scene.add(key, rim);
 
@@ -110,9 +110,10 @@ export function createTiles(canvas: HTMLCanvasElement, specs: TileSpec[]) {
     }
   };
 
-  /** Draws one frame. `time` in seconds; 0 keeps the tiles still. */
-  const draw = (time: number) => {
-    for (const t of tiles) {
+  /** Draws one frame. `sizes`: how far each tile has popped up, 1 is full size. `time` in seconds; 0 keeps the tiles still. */
+  const draw = (time: number, sizes?: number[]) => {
+    for (const [i, t] of tiles.entries()) {
+      if (sizes) t.group.scale.setScalar(Math.max(0.0001, t.size * 0.9 * sizes[i]));
       const a = (time / t.period) * Math.PI * 2 + t.phase;
       const s = Math.sin(a);
       t.group.position.set(t.x, -(t.y - s * t.size * 0.06), 0);

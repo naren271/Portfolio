@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Anybody, Inter, Josefin_Sans } from "next/font/google";
+import localFont from "next/font/local"; // the font files live in src/fonts, so a build needs no connection to Google
 import SmoothScroll from "@/components/SmoothScroll";
 import StaggeredMenu from "@/components/StaggeredMenu";
 import Footer from "@/components/Footer";
@@ -8,14 +8,12 @@ import { site } from "@/data/site";
 import { works } from "@/data/work";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const anybody = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-title" }); // the title face: its width axis sets 3D wide over ARTIST
-const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-display", preload: false }); // the large 6 in About
-const josefin = Josefin_Sans({ subsets: ["latin"], variable: "--font-josefin" }); // project titles and the About line
+const montserrat = localFont({ src: "../fonts/montserrat.woff2", weight: "100 900", variable: "--font-montserrat" }); // Black for headings, Medium for subheadings, ExtraLight for text
+const nameFace = localFont({ src: "../fonts/name.woff2", weight: "400", variable: "--font-display", preload: false }); // only his name on the badge: the letters of the film
 
 export const metadata: Metadata = {
   title: `${site.fullName} — ${site.title}`,
-  description: `${site.title}. ${site.tagline}`,
+  description: `${site.title}. ${site.tagline.replaceAll("**", "")}`,
   // The public address, set by the deploy workflow, so shared links show a preview image
   metadataBase: process.env.SITE_ORIGIN ? new URL(process.env.SITE_ORIGIN) : undefined,
   openGraph: { images: [works[0].cover] },
@@ -23,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${josefin.variable} ${anybody.variable} ${anton.variable}`}>
+    <html lang="en" className={`${montserrat.variable} ${nameFace.variable}`}>
       <body>
         <SmoothScroll>
           <div id="top" aria-hidden="true" />

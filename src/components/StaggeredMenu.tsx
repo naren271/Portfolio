@@ -16,7 +16,10 @@ function NavLink(props: React.ComponentProps<"a"> & { href: string }) {
 // "/#x" links become plain "#x" on the home page so they scroll smoothly instead of reloading
 const items = [
   { label: "Home", href: "/#top" },
+  { label: "Experience", href: "/#experience" },
   { label: "About", href: "/#about" },
+  { label: "Impact", href: "/#impact" },
+  { label: "Brands", href: "/#brands" },
   { label: "Portfolio", href: "/#portfolio" },
   { label: "Services", href: "/#services" },
   { label: "Tools", href: "/#tools" },
@@ -33,6 +36,18 @@ export default function StaggeredMenu() {
   const labelsRef = useRef<HTMLSpanElement[]>([]);
   const socialsRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
+
+  // The button steps aside while the hero's own row of links is in view
+  const path = usePathname();
+  useEffect(() => {
+    const root = document.documentElement;
+    const row = document.querySelector(".hero-nav ul");
+    root.classList.toggle("nav-out", !row);
+    if (!row) return;
+    const io = new IntersectionObserver(([e]) => root.classList.toggle("nav-out", !e.isIntersecting));
+    io.observe(row);
+    return () => io.disconnect();
+  }, [path]);
 
   useEffect(() => {
     gsap.set([...layersRef.current, panelRef.current], { xPercent: -100, visibility: "hidden" });

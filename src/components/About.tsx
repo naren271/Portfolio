@@ -1,57 +1,21 @@
 import { site } from "@/data/site";
 import RoomLoop from "./RoomLoop";
+import Timeline from "./Timeline";
 
-type Entry = { role: string; place: string; when: string; note?: string };
-
-function Timeline({ title, entries }: { title: string; entries: Entry[] }) {
-  return (
-    <div className="timeline">
-      <h3>{title}</h3>
-      <ol>
-        {entries.map((e) => (
-          <li key={e.role}>
-            <p className="tl-role">{e.role}</p>
-            {(e.place || e.when) && (
-              <p className="tl-place">
-                {e.place}
-                {e.when && <span className="tl-when">{e.when}</span>}
-              </p>
-            )}
-            {e.note && <p className="tl-note">{e.note.split(/(30\+|45\+)/).map((part, i) => (i % 2 ? <strong key={part}>{part}</strong> : part))}</p>}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-/** The scene comes to life: the label, the line, the living room opening up; then compact experience and education.
- *  Scroll motion is added by ScrollStory; without it everything simply stands here. */
+/** Shot 3, from the floor on the left: the words scroll past on the right. */
 export default function About() {
   return (
-    <section id="about" className="sec about" aria-labelledby="about-title">
-      <div className="sec-inner">
-        <p className="about-label" id="about-title">About</p>
-      </div>
-      <div className="sec-inner about-grid">
-        <div className="about-text">
-          <h2 className="about-head">Every detail tells a story.</h2>
-          <p className="about-copy">
-            I model, texture, light and animate architecture, products and environments. I shape each shot from the first
-            block-out to the final frame, refining light, scale and materials until they hold up close.
-          </p>
-          <p className="about-stat">
-            <b>6</b> years of hands-on 3D experience
-          </p>
-        </div>
-        <figure className="about-frame">
+    <section id="about" data-shot className="scene right about" aria-labelledby="about-title">
+      <div className="col">
+        <p className="about-label" id="about-title" data-letters>About</p>
+        <h2 className="about-head" data-letters>Believable first. Beautiful because of it.</h2>
+        <p className="lead" data-rise>I make 3D for things people can&rsquo;t see yet: a building before it is built, a product before the shoot, a training space before the headset goes on.</p>
+        <p className="lead" data-rise>Realism comes from getting the basics right. Scale, edge wear, surface roughness and light have to agree with each other, or the eye notices. Production adds a second test: the asset has to be <strong className="hl">clean, light enough for its platform</strong> and easy for the next person to open. I build for both from the first block-out, and use <strong className="hl">AI-assisted workflows</strong> to speed up production.</p>
+        <figure className="about-frame" data-rise>
           <RoomLoop />
         </figure>
-      </div>
-      <div className="sec-inner about-history">
-        <i className="about-line" aria-hidden="true" />
-        <Timeline title="Experience" entries={site.experience} />
-        <Timeline title="Education" entries={site.education} />
+        <h3 className="eyebrow">Education</h3>
+        <Timeline entries={site.education} />
       </div>
     </section>
   );

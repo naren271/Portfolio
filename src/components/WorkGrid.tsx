@@ -7,11 +7,15 @@ import { useGSAP } from "@gsap/react";
 import { gsap, motionOK, ScrollTrigger } from "@/lib/motion";
 import { listed, categories, inCategory } from "@/data/work";
 import { ArrowIcon } from "@/components/Icons";
+import XrWork from "@/components/XrWork";
 
-/** The project collection: category filters, then the cards. With `lead`, the first three projects of "All" get large scenes of their own. */
+/** The project collection: category filters, then the cards. With `lead`, the first three projects of "All" get large scenes of their own,
+ *  and the XR clips follow the cards; the XR filter shows them alone. */
 export default function WorkGrid({ lead = false }: { lead?: boolean }) {
   const [filter, setFilter] = useState("All");
   const shown = filter === "All" ? listed : listed.filter((work) => inCategory(work, filter));
+
+  const filters = lead ? ["All", categories[0], "XR", ...categories.slice(1)] : ["All", ...categories];
 
   const ref = useRef<HTMLDivElement>(null);
   const leads = lead && filter === "All" ? 3 : 0;
@@ -33,14 +37,14 @@ export default function WorkGrid({ lead = false }: { lead?: boolean }) {
     <div className="w-collection" ref={ref}>
       <div className="w-browse">
         <div className="w-filters" role="group" aria-label="Filter projects by category">
-          {["All", ...categories].map((category) => (
+          {filters.map((category) => (
             <button key={category} aria-pressed={category === filter} onClick={() => setFilter(category)}>
               {category}
             </button>
           ))}
         </div>
       </div>
-      <div className="w-grid">
+      <div className="w-grid" hidden={filter === "XR"}>
         {shown.map((work, i) => {
           const wide = i < leads;
           return (
@@ -66,6 +70,7 @@ export default function WorkGrid({ lead = false }: { lead?: boolean }) {
           );
         })}
       </div>
+      {lead && <XrWork hidden={filter !== "All" && filter !== "XR"} />}
     </div>
   );
 }

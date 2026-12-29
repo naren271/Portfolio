@@ -30,12 +30,20 @@ export const ArtStationIcon = () => (
   </svg>
 );
 
+export const WhatsAppIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3.200 20.800l1.300-4.700a8.900 8.900 0 1 1 3.500 3.400z" />
+    <path fill="currentColor" stroke="none" d="M8.700 7.200c-.3 0-.7.100-1 .5-.4.400-1 1-1 2.300s1 2.700 1.200 2.900c.1.200 2 3.100 4.900 4.200 2.400.9 2.900.7 3.400.7.500-.1 1.700-.7 1.900-1.400.2-.7.200-1.200.2-1.400-.1-.1-.3-.2-.5-.3l-1.900-.9c-.3-.1-.5-.1-.7.100l-.8 1c-.1.200-.3.200-.6.100-.3-.100-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.700-.9c.1-.200.100-.300 0-.500L10 7.700c-.2-.500-.500-.5-.700-.5z" />
+  </svg>
+);
+
 export const socialIcons: Record<string, () => React.ReactElement> = {
   ArtStation: ArtStationIcon,
   GitHub: () => <GitHubIcon />,
   LinkedIn: LinkedInIcon,
   Twitter: XIcon,
   Instagram: InstagramIcon,
+  WhatsApp: WhatsAppIcon,
 };
 
 export function ArrowIcon() {
@@ -45,3 +53,9 @@ export function ArrowIcon() {
     </svg>
   );
 }
+
+export const DownloadIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 4v11M7 10.500l5 5 5-5M5 20h14" />
+  </svg>
+);

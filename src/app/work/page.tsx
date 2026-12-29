@@ -4,7 +4,7 @@ import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: `Portfolio — ${site.fullName}`,
-  description: `Every project by ${site.fullName}: architecture, products, environments and films.`,
+  description: `Projects by ${site.fullName}: architecture, products, environments and films, and the problem each one solved.`,
 };
 
 export default function WorkPage() {

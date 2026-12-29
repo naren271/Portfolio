@@ -2,55 +2,55 @@
 
 import { useGSAP } from "@gsap/react";
 import { SplitText } from "gsap/SplitText";
+import { opening } from "@/lib/opening";
 import { gsap, motionOK } from "@/lib/motion";
 
 gsap.registerPlugin(SplitText);
 
-/** The home page's scroll motion. Each section has its own small idea; the big one is About.
- *  The page scrolls normally (nothing is pinned) and text only ever starts dimmed, never hidden.
- *  The three lead projects move in WorkGrid. */
+/** The words of the home page. Headings arrive letter by letter while the camera moves, the rest rises line by line after them.
+ *  Going back up plays it in reverse. Reduced motion: everything simply stands there. */
 export default function ScrollStory() {
-  useGSAP(() => {
+  useGSAP((_, contextSafe) => {
     if (!motionOK()) return;
-    const mm = gsap.matchMedia();
-    const scrub = (trigger: string, start: string, end: string) => ({ trigger, start, end, scrub: 0.6 });
-    const once = (trigger: string, start = "top 88%") => ({ trigger, start, once: true });
-
-    // Every size: About's headline line by line, its copy, its number, then the cobalt line and the history
-    mm.add("all", () => {
-      SplitText.create(".about-head", {
-        type: "lines",
-        autoSplit: true,
-        onSplit: (split) => gsap.from(split.lines, { y: 44, opacity: 0.55, duration: 0.9, ease: "power3.out", stagger: 0.14, scrollTrigger: once(".about-head") }),
-      });
-      gsap.from(".about-copy", { y: 26, opacity: 0.55, duration: 1, ease: "power2.out", scrollTrigger: once(".about-copy", "top 92%") });
-      gsap.from(".about-stat b", { scale: 0.6, duration: 0.7, ease: "back.out(1.8)", transformOrigin: "0% 100%", scrollTrigger: once(".about-stat", "top 94%") });
-      gsap.from(".about-line", { scaleX: 0, ease: "none", scrollTrigger: scrub(".about-history", "top 96%", "top 60%") });
-      gsap.utils.toArray<HTMLElement>(".timeline").forEach((column) => {
-        gsap.from(column.querySelectorAll("li"), { x: 28, opacity: 0.55, duration: 0.7, ease: "power3.out", stagger: 0.12, scrollTrigger: { trigger: column, start: "top 88%", once: true } });
-      });
-      gsap.from(".tool-icon", { rotateY: -70, transformPerspective: 400, duration: 0.7, ease: "power3.out", stagger: 0.04, scrollTrigger: once(".tool-grid", "top 85%") });
+    // The first screen's words wait for the opening (the CSS keeps them clear until then)
+    const words = contextSafe!(() => {
+      if (!document.querySelector(".hero-copy")) return;
+      gsap.timeline()
+        .to(".hero-copy", { opacity: 1, duration: 0.7, ease: "power1.out" })
+        .from(".hero-city, #hero h1, .hero-tagline, #hero .btn", { y: 26, opacity: 0, duration: 0.8, ease: "power2.out", stagger: 0.16 }, 0)
+        .fromTo(".hero-nav", { y: -14 }, { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" }, 0.35);
     });
-
-    // Desktop: the scroll itself moves things
-    mm.add("(min-width: 900px)", () => {
-      // The title comes apart as the hero leaves
-      gsap.to(".ht-0", { xPercent: 22, ease: "none", scrollTrigger: scrub("#hero", "top top", "bottom top") });
-      gsap.to(".ht-1", { xPercent: -9, ease: "none", scrollTrigger: scrub("#hero", "top top", "bottom top") });
-      gsap.from(".about-label", { xPercent: -28, ease: "none", scrollTrigger: scrub(".about-label", "top 100%", "top 45%") });
-      gsap.fromTo(".about-frame", { clipPath: "inset(16% 20% 16% 20% round 60px)" }, { clipPath: "inset(0% 0% 0% 0% round 24px)", ease: "none", scrollTrigger: scrub(".about-frame", "top 95%", "top 40%") });
-      gsap.fromTo(".about-frame video", { scale: 1.16 }, { scale: 1, ease: "none", scrollTrigger: scrub(".about-frame", "top 95%", "top 20%") });
-      // Services: the columns arrive at different heights and settle level
-      gsap.utils.toArray<HTMLElement>(".service-cards li").forEach((card, i) => {
-        gsap.from(card, { y: 30 + (i % 3) * 46, ease: "none", scrollTrigger: scrub(".service-cards", "top 100%", "top 55%"), clearProps: "transform" });
+    void opening.words.then(words);
+    // In a held section the words stand still, so they wait for the section and not for their own place
+    const when = (el: HTMLElement, start: string) => {
+      const pin = el.closest(".pin");
+      return pin
+        ? { trigger: pin.parentElement!, start: "top 52%", toggleActions: "play none none reverse" }
+        : { trigger: el, start, toggleActions: "play none none reverse" };
+    };
+    gsap.utils.toArray<HTMLElement>("[data-letters]").forEach((el) => {
+      SplitText.create(el, {
+        type: "words,chars",
+        onSplit: (split) =>
+          gsap.from(split.chars, { yPercent: 55, rotate: 7, opacity: 0, duration: 0.75, ease: "power3.out", stagger: { amount: Math.min(0.9, split.chars.length * 0.045) }, scrollTrigger: when(el, "top 86%") }),
       });
-      gsap.from(".contact h2 span", { scale: 0.82, ease: "none", scrollTrigger: scrub("#contact", "top 85%", "top 35%") });
     });
-
-    // Phones: only a short opening of the picture
-    mm.add("(max-width: 899px)", () => {
-      gsap.fromTo(".about-frame", { clipPath: "inset(7% 7% 7% 7% round 36px)" }, { clipPath: "inset(0% 0% 0% 0% round 24px)", duration: 0.9, ease: "power3.out", scrollTrigger: once(".about-frame") });
+    gsap.utils.toArray<HTMLElement>("[data-rise]").forEach((el) => {
+      const pin = el.closest(".pin");
+      const wait = pin ? 0.35 + [...pin.querySelectorAll("[data-rise]")].indexOf(el) * 0.13 : 0;
+      gsap.from(el, { y: 30, opacity: 0, duration: 0.8, delay: wait, ease: "power2.out", scrollTrigger: when(el, "top 92%") });
     });
+    // The bands of names also answer to the scroll
+    gsap.utils.toArray<HTMLElement>(".band").forEach((band, i) => {
+      const way = i % 2 ? 1 : -1;
+      // Moved here and not in the CSS: the film reads their places in the same frame, so glass and name stay together
+      gsap.fromTo(band.children, { xPercent: i % 2 ? -100 : 0 }, { xPercent: i % 2 ? 0 : -100, duration: [60, 74, 66][i], ease: "none", repeat: -1 });
+      gsap.fromTo(band, { x: () => -way * window.innerWidth * 0.12 }, { x: () => way * window.innerWidth * 0.12, ease: "none", scrollTrigger: { trigger: ".brands", start: "top bottom", end: "bottom top", scrub: 0.8, invalidateOnRefresh: true } });
+    });
+    gsap.utils.toArray<HTMLElement>(".tool-grid").forEach((grid) => {
+      gsap.from(grid.querySelectorAll(".tool-icon"), { rotateY: -70, transformPerspective: 400, duration: 0.7, ease: "power3.out", stagger: 0.04, scrollTrigger: { trigger: grid, start: "top 85%", once: true } });
+    });
+    gsap.from(".cards > *", { y: 60, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.1, scrollTrigger: { trigger: ".cards", start: "top 78%", toggleActions: "play none none reverse" } });
   });
 
   return null;

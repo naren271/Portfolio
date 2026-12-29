@@ -41,15 +41,15 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
   scene.environmentIntensity = 0.42;
   const camera = new THREE.PerspectiveCamera(16, 1, 1, 200);
 
-  const sun = new THREE.DirectionalLight("#d6e4ff", 4.6); // cool light, to sit in the navy and cobalt hero
+  const sun = new THREE.DirectionalLight("#ffe9dc", 4.6); // cool light, to sit in the navy and cobalt hero
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.radius = 9;
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 6, bottom: -4, near: 1, far: 24 });
   sun.shadow.normalBias = 0.03;
-  const rim = new THREE.DirectionalLight("#5d8dff", 5);
+  const rim = new THREE.DirectionalLight("#ff5a4c", 5);
   rim.position.set(5, 4, -6);
-  scene.add(sun, sun.target, rim, new THREE.HemisphereLight("#e3ebff", "#070b1a", 0.55));
+  scene.add(sun, sun.target, rim, new THREE.HemisphereLight("#ffece4", "#2a0f22", 0.55));
 
   // Each step sweeps up the model: wireframe, then clay over it, then the real materials over the clay
   const below = () => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
@@ -100,21 +100,21 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
   }
   meshes.forEach(process);
   const skin = meshes[0].material as THREE.MeshStandardMaterial;
-  // Its orange eyes, lamps and painted stripes turn cobalt and ice blue. Only strongly coloured red-to-orange texels change,
+  // Its orange eyes, lamps and painted stripes turn rose and peach. Only strongly coloured red-to-orange texels change,
   // so the grey weathering, the green status light, the model and the animation stay as they were.
-  const toBlue = `vec3 toBlue(vec3 c, vec3 blue) {
+  const toRose = `vec3 toRose(vec3 c, vec3 rose) {
     float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
     float w = smoothstep(0.35, 0.6, (hi - lo) / max(hi, 1e-4)) * step(c.g, c.r) * step(c.b, c.g + 0.02);
-    return mix(c, blue * hi, w);
+    return mix(c, rose * hi, w);
   }`;
   for (const m of new Set(meshes.map((mesh) => mesh.material as THREE.MeshStandardMaterial))) {
     m.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", `${toBlue}\nvoid main() {`)
-        .replace("#include <map_fragment>", "#include <map_fragment>\n diffuseColor.rgb = toBlue(diffuseColor.rgb, vec3(0.08, 0.26, 1.0));")
+        .replace("void main() {", `${toRose}\nvoid main() {`)
+        .replace("#include <map_fragment>", "#include <map_fragment>\n diffuseColor.rgb = toRose(diffuseColor.rgb, vec3(0.85, 0.05, 0.04));")
         .replace(
           "#include <emissivemap_fragment>",
-          "#include <emissivemap_fragment>\n totalEmissiveRadiance = toBlue(totalEmissiveRadiance, vec3(0.45, 0.75, 1.0) * 1.15);",
+          "#include <emissivemap_fragment>\n totalEmissiveRadiance = toRose(totalEmissiveRadiance, vec3(1.0, 0.55, 0.36) * 1.15);",
         );
     };
   }
@@ -125,7 +125,7 @@ export function createRobot(canvas: HTMLCanvasElement, [gltf, light]: Awaited<Re
   }
 
   // The package: a Unity badge like the floating ones, its edge lit so it stands out from the dark bench
-  const box = createBadge("unity", trash, "#5d8dff");
+  const box = createBadge("unity", trash, "#fb9590");
   box.scale.setScalar(BOX.w);
   box.traverse((o) => void (o.castShadow = true));
   scene.add(box);

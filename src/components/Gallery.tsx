@@ -8,8 +8,8 @@ import { useLenis } from "./SmoothScroll";
 import type { Media } from "@/data/work";
 
 const ratio = (m: Media) => `${m.w} / ${m.h}`;
-// Landscape pieces take the full row; square and portrait ones sit two to a row
-const isWide = (m: Media) => m.w / m.h > 1.15;
+// Landscape pieces take the full row; square and portrait ones, and films marked half, sit two to a row
+const isWide = (m: Media) => m.w / m.h > 1.15 && !(m.type === "youtube" && m.half);
 
 /** YouTube loads only when played: shows the poster first, then swaps in the player. */
 function YouTube({ m }: { m: Extract<Media, { type: "youtube" }> }) {
@@ -19,6 +19,7 @@ function YouTube({ m }: { m: Extract<Media, { type: "youtube" }> }) {
       src={`https://www.youtube-nocookie.com/embed/${m.id}?autoplay=1&rel=0`}
       title={m.title}
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerPolicy="strict-origin-when-cross-origin"
       allowFullScreen
     />
   ) : (

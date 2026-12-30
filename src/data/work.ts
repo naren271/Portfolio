@@ -5,7 +5,7 @@ import { xrDrafts } from "./xr-drafts";
 
 export type Media =
   | { type: "image"; src: string; w: number; h: number; title: string }
-  | { type: "youtube"; id: string; w: number; h: number; poster: string; title: string }
+  | { type: "youtube"; id: string; w: number; h: number; poster: string; title: string; half?: true }
   | { type: "video"; src: string; w: number; h: number; poster: string; title: string };
 
 export type Work = {
@@ -42,22 +42,17 @@ export const works: Work[] = [
     subtitle: "Making a waterfront address feel real before it exists",
     published: "2026-12-19",
     description: [
-      "Off-plan buyers have to trust a place they can’t visit. Aurelia is a fictional development I created to work on that problem. The film follows the order a buyer would meet it: the towers from the water, the pool deck and lobby, then the rooms of one residence.",
+      "Off-plan buyers have to trust a place they can’t visit. Aurelia is a fictional development I created to work on that problem. The launch film follows the order a buyer would meet it: the towers from the water, the lobby, the living spaces and suites, then the gym and the terraces.",
       "I modelled the towers and interiors in Blender, then dressed, lit and filmed them in D5 Render. Natural light carries the argument. Low sun across the floors shows depth and material by day, and at dusk the lit windows show the building as somewhere people live.",
-      "The result is one short film and ten stills in a single design language, from the facade to the bedside lamp.",
+      "The result is a launch film, two fast-cut reels and ten stills in a single design language, from the facade to the bedside lamp.",
     ],
     software: ["Blender", "D5 Render"],
     cover: LOCAL + "aurelia/waterfront-hero.webp", // the towers from the water; the aerial stays inside the project
     artstation: AS + "8v1weG",
     media: [
-      {
-        type: "youtube",
-        id: "kmbRlLqFyxg",
-        w: 1920,
-        h: 1080,
-        poster: LOCAL + "aurelia/waterfront-hero.webp",
-        title: "Aurelia, the film",
-      },
+      { type: "youtube", id: "12Pi6MkPUbM", w: 1920, h: 1080, poster: LOCAL + "aurelia/launch-film.webp", title: "The launch film" },
+      { type: "youtube", id: "m3E1k8z0ssg", w: 1920, h: 1080, poster: LOCAL + "aurelia/reel-1.webp", title: "Reel 1: Day to night", half: true },
+      { type: "youtube", id: "z0QyGCJnWyQ", w: 1920, h: 1080, poster: LOCAL + "aurelia/reel-2.webp", title: "Reel 2: Curated interiors to sunset", half: true },
       img(LOCAL + "aurelia/waterfront-hero.webp", 1920, 1080, "The towers from the water"),
       img(LOCAL + "aurelia/aerial.webp", 1920, 1080, "Aerial view"),
       img(LOCAL + "aurelia/pool-deck.webp", 1920, 1080, "Pool deck"),

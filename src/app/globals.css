@@ -186,8 +186,8 @@ footer .sec-inner { display: flex; justify-content: space-between; align-items: 
 .g-zoom:hover img { transform: scale(1.025); }
 .g-item figcaption { margin-top: 10px; color: var(--ash); font: 500 14px var(--body); }
 .yt { position: absolute; inset: 0; cursor: pointer; }
-.yt img { filter: brightness(0.7); transition: filter 0.4s; }
-.yt:hover img { filter: brightness(0.9); }
+.yt img { filter: brightness(0.9); transition: filter 0.4s; }
+.yt:hover img { filter: none; }
 .yt-play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; transition: transform 0.4s var(--ease); }
 .yt:hover .yt-play { transform: scale(1.1); }
 

@@ -238,6 +238,7 @@ html.lb-open { overflow: hidden; }
 .pp-facts, .pp-nav, .g-frame { border: 1px solid var(--line); border-radius: 14px; background: var(--hero); }
 .pp-facts dl > div:last-child { margin-bottom: 0; }
 .pp-facts .btn { margin-top: 14px; }
+.pp-live { margin-top: 24px; }
 .back { min-height: 44px; }
 .pp-nav { min-height: 170px; }
 .pp-nav:focus-visible, .w-tile:focus-visible { border-color: var(--glow); }

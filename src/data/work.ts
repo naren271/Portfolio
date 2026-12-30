@@ -21,6 +21,7 @@ export type Work = {
   cover: string; // the image people click to open the project
   coverPosition?: string; // which part of the cover to keep in view, e.g. "center 30%"
   artstation?: string;
+  live?: { href: string; label: string }; // something to open and try: a button under the title and beside the text
   media: Media[];
 };
 
@@ -34,6 +35,33 @@ const LOCAL = `${process.env.NEXT_PUBLIC_BASE_PATH}/work/`;
 const img = (src: string, w: number, h: number, title = ""): Media => ({ type: "image", src, w, h, title });
 
 export const works: Work[] = [
+  {
+    slug: "barchan",
+    title: "Barchan: Interactive Architectural Website",
+    category: "Architectural Visualization",
+    subtitle: "Turn the building, open a floor and walk through its rooms",
+    published: "2026-12-30",
+    description: [
+      "Barchan is a concept residence at the edge of the Dubai desert, eight floors under a curve shaped like a dune. You can explore it in the browser, on a computer or a phone.",
+      "Turn the building, open any floor and step inside. From there you look around in 360 degrees and walk from room to room. Outside, five views change between day, sunset and night.",
+      "I built the residence in Blender and rendered the views in D5 Render. The website itself runs on three.js.",
+    ],
+    software: ["Blender", "D5 Render", "three.js"],
+    cover: LOCAL + "barchan/residence.webp",
+    coverPosition: "center 0%", // keeps the top of the curve in view
+    live: { href: "https://naren271.github.io/Barchan/", label: "Open the interactive website" }, // its own GitHub project, also called Barchan
+    media: [
+      img(LOCAL + "barchan/residence.webp", 1920, 1080, "The residence from the garden"),
+      img(LOCAL + "barchan/lake.webp", 1920, 1080, "Across the lake"),
+      img(LOCAL + "barchan/entrance.webp", 1920, 1080, "Entrance"),
+      img(LOCAL + "barchan/majlis.webp", 1920, 1080, "Majlis"),
+      img(LOCAL + "barchan/dining.webp", 1920, 1080, "Dining and kitchen"),
+      img(LOCAL + "barchan/bedroom.webp", 1920, 1080, "Main bedroom"),
+      img(LOCAL + "barchan/bedroom3.webp", 1920, 1080, "Bedroom 3"),
+      img(LOCAL + "barchan/court.webp", 1920, 1080, "Pool court at sunset"),
+      img(LOCAL + "barchan/night.webp", 1920, 1080, "The residence at night"),
+    ],
+  },
   {
     slug: "aurelia-waterfront-residences",
     title: "Aurelia Waterfront Residences",

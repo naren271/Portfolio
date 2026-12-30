@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Gallery from "@/components/Gallery";
-import { ArtStationIcon } from "@/components/Icons";
+import { ArrowIcon, ArtStationIcon } from "@/components/Icons";
 import { works, getWork } from "@/data/work";
 import { site } from "@/data/site";
 
@@ -69,6 +69,11 @@ async function Project({
         <p className="pp-category">{w.category}</p>
         <h1>{w.title}</h1>
         <p className="pp-sub">{w.subtitle}</p>
+        {w.live && (
+          <a href={w.live.href} className="btn btn-main pp-live" target="_blank" rel="noopener noreferrer">
+            {w.live.label} <ArrowIcon />
+          </a>
+        )}
       </header>
 
       <Gallery media={w.media.slice(0, 1)} title={w.title} />
@@ -98,6 +103,11 @@ async function Project({
               </div>
             )}
           </dl>
+          {w.live && (
+            <a href={w.live.href} className="btn btn-main" target="_blank" rel="noopener noreferrer">
+              {w.live.label} <ArrowIcon />
+            </a>
+          )}
           {w.artstation && (
             <a
               href={w.artstation}
